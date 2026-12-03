@@ -1,8 +1,8 @@
-{"built":"2026-12-03T17:13:16.177Z",
-"ok":{"agilePrices":true,"windOutturn":true,"windForecast":true,"generationOutturn":true,"demandUpdate":true,"embeddedForecast":true,"outlook":true,"generation":true,"prices":true,"demand":true,"nesoMix":true,"interconnectors":true,"batteries":true},
-"errors":{},
+{"built":"2026-12-03T17:43:18.215Z",
+"ok":{"agilePrices":false,"windForecast":true,"windOutturn":true,"generationOutturn":true,"demandUpdate":true,"embeddedForecast":true,"outlook":true,"generation":true,"prices":true,"demand":true,"nesoMix":true,"interconnectors":true,"batteries":true},
+"errors":{"agilePrices":"Error: Agile history update failed for J; existing files retained"},
 "days":757,
 "first":"2024-11-03",
 "last":"2026-12-03",
-"mixLatest":"2026-12-03T15:00:00.000Z",
+"mixLatest":"2026-12-03T16:00:00.000Z",
 "shift":{"summer":0,"winter":0}}
