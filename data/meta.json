@@ -1,4 +1,4 @@
-{"built":"2026-12-06T16:18:49.109Z",
+{"built":"2026-12-06T16:48:55.158Z",
 "ok":{"agilePrices":true,"windForecast":true,"windOutturn":true,"generationOutturn":true,"embeddedForecast":true,"demandUpdate":true,"outlook":true,"generation":true,"prices":true,"demand":true,"interconnectors":true,"nesoMix":true,"batteries":true},
 "errors":{},
 "days":757,
