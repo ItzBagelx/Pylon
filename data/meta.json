@@ -1,8 +1,8 @@
-{"built":"2026-12-17T06:08:52.830Z",
-"ok":{"agilePrices":true,"windForecast":true,"windOutturn":true,"generationOutturn":true,"embeddedForecast":true,"demandUpdate":true,"outlook":true,"generation":true,"prices":true,"demand":true,"interconnectors":true,"nesoMix":true,"batteries":true},
+{"built":"2026-12-17T06:38:49.229Z",
+"ok":{"agilePrices":true,"windForecast":true,"windOutturn":true,"generationOutturn":true,"demandUpdate":true,"embeddedForecast":true,"outlook":true,"generation":true,"prices":true,"demand":true,"interconnectors":true,"nesoMix":true,"batteries":true},
 "errors":{},
 "days":757,
 "first":"2024-11-17",
 "last":"2026-12-17",
-"mixLatest":"2026-12-17T04:00:00.000Z",
+"mixLatest":"2026-12-17T05:00:00.000Z",
 "shift":{"summer":0,"winter":0}}
