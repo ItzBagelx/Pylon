@@ -1,4 +1,4 @@
-{"built":"2026-12-20T04:14:50.369Z",
+{"built":"2026-12-20T04:44:55.116Z",
 "source":"NESO historic mix; recent days Elexon with NESO embedded outturn",
 "days":[
 {"d":"2025-11-12","n":48,"mw":{"dom":30219,"nuclear":3261,"biomass":2515,"hydro":571,"wind":15249,"solar":457,"storage":270,"other":652,"gas":7243}},
@@ -400,5 +400,5 @@
 {"d":"2026-12-17","n":48,"mw":{"dom":37922.895833333336,"nuclear":4064.9583333333335,"biomass":2995.3125,"hydro":485.4166666666667,"wind":19073.833333333332,"solar":736.7916666666666,"storage":129,"other":744.875,"gas":9692.708333333334},"estimated":false},
 {"d":"2026-12-18","n":48,"mw":{"dom":33928.729166666664,"nuclear":4062.6458333333335,"biomass":2321.2291666666665,"hydro":637,"wind":18691.583333333332,"solar":608.8125,"storage":151.5,"other":738.3958333333334,"gas":6717.5625},"estimated":false},
 {"d":"2026-12-19","n":48,"mw":{"dom":28127.208333333332,"nuclear":4058.9791666666665,"biomass":2331.25,"hydro":684.9583333333334,"wind":12516.833333333334,"solar":586.5625,"storage":301.5416666666667,"other":744.0625,"gas":6903.020833333333},"estimated":true},
-{"d":"2026-12-20","n":5,"mw":{"dom":19334,"nuclear":4103,"biomass":3059,"hydro":793,"wind":4290,"solar":0,"storage":91,"other":598,"gas":6401}}
+{"d":"2026-12-20","n":7,"mw":{"dom":19133,"nuclear":4125,"biomass":3042,"hydro":746,"wind":4608,"solar":0,"storage":65,"other":485,"gas":6063}}
 ]}
