@@ -3,8 +3,8 @@
     "period": "2026-11",
     "mw": 24249.62,
     "source": "https://assets.publishing.service.gov.uk/media/6b2177b9151adcdc01d0c862/ET_6.3_SOLAR_PV_DEC_26.xlsx",
-    "checked": "2026-12-26T11:55:04+00:00",
-    "attempted": "2026-12-26T11:55:04+00:00"
+    "checked": "2026-12-26T11:59:19+00:00",
+    "attempted": "2026-12-26T11:59:19+00:00"
   },
   "renewables": {
     "period": "2026-09",
@@ -111,8 +111,8 @@
       ]
     ],
     "source": "https://assets.publishing.service.gov.uk/media/6b21779a1be320b21c290e79/ET_6.1_DEC_26.xlsx",
-    "checked": "2026-12-26T11:55:04+00:00",
-    "attempted": "2026-12-26T11:55:04+00:00"
+    "checked": "2026-12-26T11:59:19+00:00",
+    "attempted": "2026-12-26T11:59:19+00:00"
   },
   "total": {
     "period": "2025-12",
@@ -389,7 +389,7 @@
       ]
     ],
     "source": "https://assets.publishing.service.gov.uk/media/6a6cb6480ddb7e4831c62af3/UK_Energy_in_Brief_2026_dataset.xlsx",
-    "checked": "2026-12-26T11:55:04+00:00",
-    "attempted": "2026-12-26T11:55:04+00:00"
+    "checked": "2026-12-26T11:59:19+00:00",
+    "attempted": "2026-12-26T11:59:19+00:00"
   }
 }
