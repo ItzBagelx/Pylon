@@ -727,23 +727,23 @@ footer a { color: var(--accent); }
     <section class="sec" aria-labelledby="h-cap">
       <div class="sec-head">
         <h2 id="h-cap">Installed capacity</h2>
-        <p>What the UK has built, from government statistics. These figures change slowly, a few times a year.</p>
+        <p id="capacityStatus">DESNZ releases are checked twice daily. Each figure shows its reporting period.</p>
       </div>
       <div class="grid">
         <div class="card s12" data-info="total_cap" data-fresh="static:DESNZ · Jul 2026">
           <div class="card-head"><h3>Total generating capacity over time</h3><span class="tag">DESNZ</span></div>
           <div class="kv">
-            <div><b>112.1</b><span>GW in 2025</span></div>
+            <div><b id="totalValue">112.1</b><span id="totalPeriod">GW in 2025</span></div>
             <div><b id="totG">—</b><span>Growth in 2025</span></div>
             <div><b id="tot10">—</b><span>Added since 2010</span></div>
             <div><b id="totRen">—</b><span>Renewable share</span></div>
           </div>
           <div class="chart"><canvas id="cTotal" aria-label="UK total generating capacity by year, renewable and other, with growth"></canvas></div>
-          <p class="note">Total UK capacity from UK Energy in Brief 2026, split into renewable and everything else. DESNZ publishes these years only, so growth across a gap (for example 2010 to 2020) is shown as the average per year.</p>
+          <p class="note">UK Energy in Brief combines installed renewable capacity with grid entry capacity for other technologies from 2006 onwards.</p>
         </div>
         <div class="card s6" data-info="cap2025" data-fresh="static:DESNZ · Jul 2026">
           <div class="card-head"><h3>UK generating capacity, 2025</h3><span class="tag">DESNZ</span></div>
-          <div class="kv"><div><b>112.1</b><span>GW in total</span></div><div><b>65.3</b><span>GW renewable</span></div></div>
+          <div class="kv"><div><b id="pieTotal">112.1</b><span>GW in total</span></div><div><b id="pieRen">65.3</b><span>GW renewable</span></div></div>
           <div class="donut-row">
             <div class="donut"><canvas id="dCap" role="img" aria-label="Installed capacity by technology"></canvas></div>
             <div class="legend col" id="capLegend"></div>
@@ -754,7 +754,7 @@ footer a { color: var(--accent); }
           <div class="flex3">
             <div class="stat"><span>Batteries</span><b>8.5 GW</b><small>14.4 GWh, end Q3 2026</small></div>
             <div class="stat"><span>Interconnectors</span><b>10.3 GW</b><small>10 cables to 6 countries</small></div>
-            <div class="stat"><span>Pumped hydro</span><b>2.7 GW</b><small>Dinorwig, Cruachan and others</small></div>
+            <div class="stat"><span>Pumped hydro</span><b id="pumpCap">2.7 GW</b><small id="pumpPeriod">UK · 2025</small></div>
           </div>
           <div class="donut-row tight">
             <div class="donut"><canvas id="dIcCap" role="img" aria-label="Interconnector capacity by country"></canvas></div>
@@ -771,7 +771,7 @@ footer a { color: var(--accent); }
           <div class="card-head"><h3>UK solar capacity</h3><span class="tag">Provisional</span></div>
           <div class="kv"><div><b>24.2</b><span>GW · Nov 2026</span></div><div><b>21.9</b><span>GW · Dec 2025</span></div><div><b id="solarG">—</b><span>Growth in 2025</span></div></div>
           <div class="chart sm"><canvas id="cSolar" aria-label="Solar capacity over time"></canvas></div>
-          <p class="note">Annual capacity through 2025. The dotted line shows annual growth. The November figure comes from the monthly solar release.</p>
+          <p class="note">Annual capacity through 2025. The dotted line shows annual growth. The headline comes from the monthly solar release.</p>
         </div>
         <div class="card s6" data-info="batcap" data-fresh="static:Modo · Q3 2026">
           <div class="card-head"><h3>Battery storage capacity</h3><span class="tag">GB</span></div>
@@ -826,7 +826,7 @@ footer a { color: var(--accent); }
       <div>
         <h3>Capacity data</h3>
         <ul>
-          <li><a href="https://www.gov.uk/government/statistics/uk-energy-in-brief-2026" target="_blank" rel="noopener">UK Energy in Brief 2026</a> (DESNZ)</li>
+          <li><a href="https://www.gov.uk/government/collections/uk-energy-in-brief" target="_blank" rel="noopener">UK Energy in Brief</a> (DESNZ)</li>
           <li><a href="https://www.gov.uk/government/statistics/energy-trends-section-6-renewables">DESNZ wind and solar capacity (ET 6.1 and 6.3)</a></li>
           <li><a href="https://www.edfenergy.com/media-centre/uk-energy-security-supported-further-nuclear-power-station-life-extensions" target="_blank" rel="noopener">EDF fleet update</a>, <a href="https://modoenergy.com/research/en/gb-bess-buildout-q3-2026-great-britain-battery-energy-storage-record-quarter-coalburn" target="_blank" rel="noopener">Modo Energy</a> (batteries)</li>
         </ul>
@@ -975,8 +975,8 @@ footer a { color: var(--accent); }
     agile: "<p>The short views show published half-hourly Agile electricity rates. The 7-day view shows hourly averages; the 30-day view shows daily averages. Their shaded band retains the lowest and highest half-hourly rates. Hover or touch for exact values.</p><p>History covers complete UK calendar days, excluding today. Smooth curves guide the eye between averages; they are not additional published prices. The dashed line uses the Tracker version selected below. All unit rates include VAT and exclude standing charges.</p>",
     tracker: "<p>Octopus Tracker sets one electricity unit rate per UK day. The steps show the actual daily rates for the selected region and tariff version, with gaps where prices are unavailable.</p><p>Different Tracker versions have different prices. Select the version on your agreement. Today and tomorrow are shown separately above the history; tomorrow remains blank until Octopus publishes it. Unit rates include VAT and exclude standing charges.</p>",
     wholesale: "<p>The Market Index Price is the average price of electricity traded in the short-term market for each half-hour, in £ per megawatt-hour. £100/MWh is 10p per kWh.</p><p>Gas power stations usually set the price, so it follows gas prices and drops when wind is plentiful. Bills add network costs, levies and VAT on top.</p>",
-    total_cap: "<p>The maximum output of every power station in the UK added together. Actual output is much lower, because wind and solar depend on the weather and plants need maintenance.</p>",
-    cap2025: "<p>Capacity by technology at the end of 2025. A gigawatt (GW) is a thousand megawatts.</p>",
+    total_cap: "<p>DESNZ measures installed capacity for renewables. For other technologies it uses declared net capacity through 2005 and transmission entry capacity from 2006. Actual output depends on weather, demand and availability.</p>",
+    cap2025: "<p>Capacity by technology for the same year across all sources. A gigawatt (GW) is a thousand megawatts.</p>",
     flex: "<p>Ways to move power around in time or space: batteries and pumped hydro store energy, and interconnectors share it with neighbouring countries.</p>",
     windcap: "<p>Installed wind capacity. Offshore turbines are larger and the wind is steadier at sea, so they produce more for each GW installed than onshore farms.</p>",
     solarcap: "<p>Installed solar capacity, mostly rooftops and small solar farms on local networks. Averaged over a year, GB solar produces about a tenth of its capacity.</p>",
@@ -2268,9 +2268,7 @@ footer a { color: var(--accent); }
   const ONSHORE = [4080, 4758, 6035, 7586, 8573, 9212.24, 10832.53, 12597.15, 13424.85, 13998.33, 14075.07, 14492.75, 14840.36, 15531.89, 16199.27, 16430.69];
   const OFFSHORE = [1341, 1838, 2995, 3696, 4501, 5093.5, 5293.4, 6987.85, 8180.5, 9888.3, 10382.85, 11255.48, 13847.48, 14734.68, 16139.68, 16649.68];
   const SOLAR = [95, 1000, 1754, 2937, 5528, 9601.22, 11914.02, 12760.02, 13059.07, 13344.84, 13772.24, 14251.35, 14812.56, 17574.21, 19429.91, 21914.97];
-  const WIND = ONSHORE.map((v, i) => v + OFFSHORE[i]);
   const growth = arr => arr.map((v, i) => i ? (v / arr[i - 1] - 1) * 100 : null);
-  const WIND_G = growth(WIND), SOLAR_G = growth(SOLAR);
   const sign = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
 
   function growthAxis(o, maxPct) {
@@ -2280,14 +2278,17 @@ footer a { color: var(--accent); }
     };
   }
 
-  const TOTAL_CAP = [[1996, 73.6, 2.3], [2000, 77.9, 3.0], [2010, 93.2, 9.3], [2020, 101.3, 48.1], [2023, 106.5, 58.1], [2024, 108.6, 62.0], [2025, 112.1, 65.3]];
-  function renderTotalCap() {
+  const BASE_CAP = [[1996, 73.6, 2.3], [2000, 77.9, 3.0], [2010, 93.2, 9.3], [2020, 101.3, 48.1], [2023, 106.5, 58.1], [2024, 108.6, 62.0], [2025, 112.1, 65.3]];
+  function renderTotalCap(TOTAL_CAP) {
     const yrs = TOTAL_CAP.map(r => r[0]);
     // average yearly growth since the previous published year
     const g = TOTAL_CAP.map((r, i) => i ? (Math.pow(r[1] / TOTAL_CAP[i - 1][1], 1 / (r[0] - TOTAL_CAP[i - 1][0])) - 1) * 100 : null);
     const last = TOTAL_CAP[TOTAL_CAP.length - 1];
+    $("totalValue").textContent = last[1].toFixed(1);
+    $("totalPeriod").textContent = "GW in " + last[0];
+    $("totG").nextElementSibling.textContent = "Growth in " + last[0];
     $("totG").textContent = sign(g[g.length - 1]);
-    $("tot10").textContent = "+" + (last[1] - 93.2).toFixed(1) + " GW";
+    $("tot10").textContent = "+" + (last[1] - TOTAL_CAP.find(r => r[0] === 2010)[1]).toFixed(1) + " GW";
     $("totRen").textContent = Math.round(last[2] / last[1] * 100) + "%";
     const ink = css("--ink");
     const o = baseOpts();
@@ -2310,16 +2311,91 @@ footer a { color: var(--accent); }
     ] }, options: o });
   }
 
+  // Match annual figures by year. Never put a monthly or quarterly value in the pie.
+  function annualMix(total, annual) {
+    for (const [year, gw, renewable, nuclear, pump, ccgt, other] of [...total].reverse()) {
+      const row = annual.find(r => r[0] === year);
+      if (!row) continue;
+      const wind = (row[1] + row[2]) / 1000, solar = row[3] / 1000;
+      const rest = renewable - wind - solar;
+      if (rest < 0 || Math.abs(renewable + nuclear + pump + ccgt + other - gw) > 0.05) continue;
+      return { year, gw, renewable, values: [wind,ccgt,solar,rest,nuclear,other,pump] };
+    }
+    throw new Error("No consistent annual capacity breakdown");
+  }
+  const capCard = key => document.querySelector('[data-info="' + key + '"]');
+  function capacityDetails(d) {
+    const {solar, renewables, total} = d;
+    const period = x => new Intl.DateTimeFormat("en-GB", { month:"short", year:"numeric", timeZone:"UTC" }).format(new Date(x.period+"-01"));
+    const annual = renewables.years.at(-1);
+    const set = (key,i,value,label) => {
+      const b = capCard(key).querySelectorAll(".kv b")[i];
+      b.textContent = (value/1000).toFixed(1);
+      b.nextElementSibling.textContent = label;
+    };
+    const [on,off] = renewables.wind;
+    set("windcap",0,on+off,"GW · "+period(renewables));
+    set("windcap",1,off,"GW offshore");
+    set("windcap",2,on,"GW onshore");
+    set("solarcap",0,solar.mw,"GW · "+period(solar));
+    set("solarcap",1,annual[3],"GW · Dec "+annual[0]);
+    for (const key of ["windcap","solarcap"]) {
+      const note = capCard(key).querySelector(".note");
+      note.textContent = note.textContent.replace(/through \d{4}/,"through "+annual[0]);
+    }
+    for (const id of ["windG","solarG"]) $(id).nextElementSibling.textContent = "Growth in "+annual[0];
+    const last = total.years.at(-1);
+    $("pumpCap").textContent = last[4].toFixed(1)+" GW";
+    $("pumpPeriod").textContent = "UK · "+last[0];
+    const sources = [solar,renewables,total];
+    const oldest = Math.min(...sources.map(x => Date.parse(x.checked)));
+    const late = x => x.failed || Date.now()-Date.parse(x.checked)>26*36e5;
+    $("capacityStatus").textContent = (sources.some(late) ? "Some DESNZ checks are delayed. Last complete check " : "DESNZ checked twice daily · Last checked ") + dayFmt.format(oldest)+" at "+hm(new Date(oldest))+" UK time";
+    for (const [key,x] of [["total_cap",total],["cap2025",total],["solarcap",solar],["windcap",renewables]]) {
+      const f = capCard(key).querySelector(".fresh");
+      f.textContent = late(x) ? "Check delayed" : "DESNZ · "+(key==="cap2025" ? d.mix.year : period(x));
+      f.dataset.s = late(x) ? "stale" : "";
+    }
+  }
+  let capacityRequest = 0;
+  async function refreshCapacity() {
+    const ticket = ++capacityRequest;
+    try {
+      const d = await repo("capacity");
+      if (ticket !== capacityRequest) return;
+      for (const k of ["solar","renewables","total"]) {
+        if (!Number.isFinite(Date.parse(d[k].checked)) || !/^20\d\d-(0[1-9]|1[0-2])$/.test(d[k].period) ||
+            d[k].period < (S.data.capacity?.[k].period || "")) throw new Error("Invalid capacity period");
+      }
+      if (!Number.isFinite(d.solar.mw) || d.renewables.wind.length !== 2 || !d.renewables.wind.every(Number.isFinite) ||
+          !d.total.years.some(r => r[0] === 2010) ||
+          !d.total.years.every(r => r.length === 7 && r.every(Number.isFinite)) ||
+          !d.renewables.years.every(r => r.length === 4 && r.every(Number.isFinite))) throw new Error("Invalid capacity series");
+      d.mix = annualMix(d.total.years,d.renewables.years);
+      const changed = JSON.stringify(S.data.capacity) !== JSON.stringify(d);
+      S.data.capacity = d;
+      if (changed) renderCapacity();
+      else capacityDetails(d);
+    } catch {
+      if (ticket === capacityRequest) $("capacityStatus").textContent = "Capacity update unavailable. Showing saved figures for the dates listed.";
+    }
+  }
   function renderCapacity() {
-    renderTotalCap();
+    const d = S.data.capacity;
+    if (d) capacityDetails(d);
+    renderTotalCap(d?.total.years || BASE_CAP);
     renderBatCap();
+    const mix = d?.mix || {year:2025,gw:112.1,renewable:65.3,values:[33,32.4,21.9,10.4,5.9,5.8,2.7]};
+    capCard("cap2025").querySelector("h3").textContent = "UK generating capacity, "+mix.year;
+    $("pieTotal").textContent = mix.gw.toFixed(1);
+    $("pieRen").textContent = mix.renewable.toFixed(1);
     const cap = [
-      ["Wind", 33.0, "wind"], ["Gas", 32.4, "gas"], ["Solar", 21.9, "solar"],
-      ["Bio, hydro, other renewables", 10.4, "biomass"], ["Nuclear", 5.9, "nuclear"],
-      ["Other", 5.8, "other"], ["Pumped storage", 2.7, "storage"]
-    ].map(c => ({ label: c[0], value: c[1], color: col(c[2]) }));
-    donut("dCap", cap, { big: "112.1", small: "GW total" }, v => v.toFixed(1) + " GW");
-    legend("capLegend", cap, v => v.toFixed(1), it => Math.round(it.value / 112.1 * 100) + "%");
+      ["Wind","wind"], ["Gas (CCGT)","gas"], ["Solar","solar"],
+      ["Other renewables","biomass"], ["Nuclear","nuclear"],
+      ["Other thermal","other"], ["Pumped storage","storage"]
+    ].map(([label,key],i) => ({ label, value: mix.values[i], color: col(key) }));
+    donut("dCap", cap, { big: mix.gw.toFixed(1), small: "GW total" }, v => v.toFixed(1) + " GW");
+    legend("capLegend", cap, v => v.toFixed(1), it => Math.round(it.value / mix.gw * 100) + "%");
 
     const base = col("imports"), shades = ["", "d9", "b3", "8c", "73", "59", "40"];
     const ic = [["France", 4000], ["Norway", 1400], ["Denmark", 1400], ["Ireland", 1000], ["Netherlands", 1000], ["Belgium", 1000], ["N Ireland", 500]]
@@ -2327,6 +2403,12 @@ footer a { color: var(--accent); }
     donut("dIcCap", ic, { big: "10.3", small: "GW" }, v => Math.round(v).toLocaleString() + " MW");
     legend("icCapLegend", ic, v => Math.round(v).toLocaleString(), () => "MW");
 
+    renderRenewableCharts(d?.renewables.years || YEARS.map((y,i)=>[y,ONSHORE[i],OFFSHORE[i],SOLAR[i]]));
+  }
+  function renderRenewableCharts(annual) {
+    const YEARS = annual.map(r=>r[0]), ONSHORE = annual.map(r=>r[1]), OFFSHORE = annual.map(r=>r[2]), SOLAR = annual.map(r=>r[3]);
+    const WIND = ONSHORE.map((v,i) => v+OFFSHORE[i]);
+    const WIND_G = growth(WIND), SOLAR_G = growth(SOLAR);
     $("windG").textContent = sign(WIND_G[WIND_G.length - 1]);
     $("solarG").textContent = sign(SOLAR_G[SOLAR_G.length - 1]);
     const ink = css("--ink"), windCol = col("wind"), sc = col("solar");
@@ -2802,7 +2884,7 @@ footer a { color: var(--accent); }
     try { localStorage.setItem("pylon-region", S.region); } catch (e) {}
     refreshAgile(); refreshTracker();
   });
-  $("refresh").addEventListener("click", () => { $("statusText").textContent = "Refreshing"; CACHE.clear(); PRICE_HISTORY.clear(); refreshAll(true); });
+  $("refresh").addEventListener("click", () => { $("statusText").textContent = "Refreshing"; CACHE.clear(); PRICE_HISTORY.clear(); refreshCapacity(); refreshAll(true); });
 
   window.addEventListener("scroll", () => clearAllCharts(), { passive: true });
   document.addEventListener("pointerdown", e => { if (!(e.target && e.target.closest && e.target.closest("canvas"))) clearAllCharts(); }, { passive: true });
@@ -2829,6 +2911,8 @@ footer a { color: var(--accent); }
   syncHistButtons();
   renderGantt();
   renderCapacity();
+  refreshCapacity();
+  setInterval(refreshCapacity, 30 * 60000);
   refreshAll(true);
   setInterval(() => refreshAll(false), 5 * 60 * 1000);
   document.addEventListener("visibilitychange", resumeRefresh);

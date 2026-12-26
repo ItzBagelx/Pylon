@@ -6,6 +6,8 @@
 //   NESO demand data update and embedded wind/solar forecast
 //   Elexon Insights: interconnector flows, demand outturn, market index price, wind forecast,
 //                    battery units and their physical notifications
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { buildAgilePrices } from "./build-agile.mjs";
@@ -333,6 +335,14 @@ async function step(name, fn) {
   catch (e) { meta.ok[name] = false; meta.errors[name] = String(e).slice(0, 300); log("FAILED", name, e); return null; }
 }
 
+// The helper uses persisted per-source timestamps to skip checks for 12 hours.
+const capacityTask = step("capacity", async () => {
+  const args = ["scripts/capacity.py"];
+  if (process.env.GITHUB_EVENT_NAME === "push") args.push("--force");
+  const {stdout} = await promisify(execFile)("python3", args, {timeout: 110000});
+  if (stdout) log(stdout.trim());
+});
+
 // Save regional price history first so it is available even if a later grid-data source fails.
 await step("agilePrices", () => buildAgilePrices());
 
@@ -436,6 +446,7 @@ if (bat) {
 }
 
 
+await capacityTask;
 await write("meta.json", meta);
 log("done", JSON.stringify(meta.ok));
 
