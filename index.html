@@ -220,15 +220,18 @@ button.lg:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px
 
 /* Nuclear timeline */
 .gantt { display: flex; flex-direction: column; gap: 8px; overflow-x: auto; }
-.g-row { display: grid; grid-template-columns: 132px minmax(240px, 1fr); gap: 10px; align-items: center; font-size: 13px; }
-.g-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-row { display: grid; grid-template-columns: minmax(88px, 30%) minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; }
+.g-row > span small { display: block; }
 .g-row > span small { color: var(--muted); font-family: var(--mono); font-size: 11px; }
 .g-track { position: relative; height: 18px; background: var(--surface-2); border-radius: 3px; }
 .g-track i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--c-nuclear); }
 .g-track i.plan { background: repeating-linear-gradient(135deg, var(--c-nuclear) 0 6px, transparent 6px 10px); border: 1px solid var(--c-nuclear); }
 .g-track i.ext { background: color-mix(in srgb, var(--c-nuclear) 35%, transparent); }
-.g-axis { display: grid; grid-template-columns: 132px minmax(240px, 1fr); gap: 10px; }
-.g-ticks { display: flex; justify-content: space-between; font: 500 10px/1 var(--mono); color: var(--muted); }
+.g-axis { display: grid; grid-template-columns: minmax(88px, 30%) minmax(0, 1fr); gap: 10px; }
+.g-ticks span { position: absolute; transform: translateX(-50%); }
+.g-ticks span:first-child { transform: none; }
+.g-ticks span:last-child { transform: translateX(-100%); }
+.g-ticks { position: relative; height: 14px; font: 500 10px/1 var(--mono); color: var(--muted); }
 
 .head-l { display: flex; flex-direction: column; gap: 2px; }
 .head-l p { margin: 0; color: var(--muted); font-size: 14px; }
@@ -358,6 +361,29 @@ footer a { color: var(--accent); }
 .pin-placeholder a { color: var(--accent); }
 .generation-chart { height: 320px; }
 @media (max-width: 620px) { .generation-chart { height: 270px; } .seg[aria-label="Generation time range"] { width: 100%; flex-wrap: nowrap; } .seg[aria-label="Generation time range"] button { flex: 1; min-width: 0; padding-inline: 8px; font-size: 12px; white-space: nowrap; } }
+.legend .lg span { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 590px) {
+  [data-info="cap2025"] .donut-row, [data-info="flex"] .donut-row { grid-template-columns: 1fr; }
+  .donut { max-width: 210px; margin: auto; }
+  .g-ticks span:nth-child(2), .g-ticks span:nth-child(5) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+/* Keep the leading source and current price together on typical phones. */
+@media (min-width: 360px) and (max-width: 560px) {
+  .mixcard .donut-row { grid-template-columns: 43% minmax(0,1fr); gap: 14px; }
+  .mixcard button.lg { font-size: 13px; gap: 5px; min-height: 33px; }
+  .mixcard .lg b { font-size: 12px; }
+  .mixcard .lg span { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 620px) {
+  .price-controls .seg button { padding-inline: 4px; }
+}
+.jump-top { position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); right: 14px; z-index: 9;
+  width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 3px 14px #10243a24; }
+.jump-top[hidden] { display: none; }
+.jump-top:hover { color: var(--accent); }
+@media print { .jump-top { display: none; } }
 </style>
 </head>
 <body>
@@ -400,6 +426,9 @@ footer a { color: var(--accent); }
     </div>
   </div>
 </header>
+<button class="jump-top" type="button" id="jumpTop" hidden aria-label="Back to section navigation" title="Back to top">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16"/></svg>
+</button>
 
 <main class="gutter">
   <div class="wrap">
@@ -612,7 +641,7 @@ footer a { color: var(--accent); }
         <div class="card s8" data-info="demand" data-fresh="dem">
           <div class="card-head"><h3 id="demTitle">National demand, last 7 days and next 2 days</h3><span class="tag" id="tagDem">—</span></div>
           <div class="chart"><canvas id="cDem" aria-label="National electricity demand and forecast"></canvas></div>
-          <p class="note">Half-hourly demand on the national grid from Elexon, with NESO's day-ahead forecast dashed. Rooftop solar and small wind farms lower this figure, which is why midday dips on sunny days.</p>
+          <p class="note" id="demNote">Loading national demand…</p>
         </div>
         <div class="card s4" data-info="demand_figs" data-fresh="dem">
           <div class="card-head"><h3>Demand figures</h3><span class="tag" id="tagDemS">—</span></div>
@@ -689,7 +718,7 @@ footer a { color: var(--accent); }
           </div>
           <div class="kv"><div><b id="mNow">—</b><span>Latest £/MWh</span></div><div><b id="mAvg">—</b><span>Average</span></div><div><b id="mMax">—</b><span>Highest</span></div><div><b id="mMin">—</b><span>Lowest</span></div><div><b id="mYoY">—</b><span id="mYoYT">Average vs last year</span></div></div>
           <div class="chart sm"><canvas id="cMid" aria-label="Wholesale market index price"></canvas></div>
-          <p class="note">Market Index Price from Elexon, in £ per MWh (divide by 10 for pence per kWh). Agile tracks this day-ahead price, plus a peak-time charge between 4pm and 7pm.</p>
+          <p class="note">Market Index Price from Elexon, in £ per MWh (divide by 10 for pence per kWh). Agile uses a separate day-ahead price and adds a peak charge from 4pm to 7pm.</p>
         </div>
       </div>
     </section>
@@ -732,17 +761,17 @@ footer a { color: var(--accent); }
             <div class="legend col" id="icCapLegend"></div>
           </div>
         </div>
-        <div class="card s6" data-info="windcap" data-fresh="static:DESNZ · end 2025">
-          <div class="card-head"><h3>Wind capacity, 2010–2025</h3><span class="tag">GW</span></div>
-          <div class="kv"><div><b>33.0</b><span>GW total</span></div><div><b>16.6</b><span>Offshore</span></div><div><b>16.4</b><span>Onshore</span></div><div><b id="windG">—</b><span>Growth in 2025</span></div></div>
+        <div class="card s6" data-info="windcap" data-fresh="static:DESNZ · Dec 2026">
+          <div class="card-head"><h3>UK wind capacity</h3><span class="tag">Provisional</span></div>
+          <div class="kv"><div><b>33.6</b><span>GW · Sep 2026</span></div><div><b>16.7</b><span>GW offshore</span></div><div><b>16.9</b><span>GW onshore</span></div><div><b id="windG">—</b><span>Growth in 2025</span></div></div>
           <div class="chart sm"><canvas id="cWind" aria-label="Wind capacity over time"></canvas></div>
-          <p class="note">Offshore overtook onshore in 2025 for the first time. The dotted line shows growth on the year before (right-hand scale).</p>
+          <p class="note">Annual capacity through 2025, including floating wind. The dotted line shows annual growth.</p>
         </div>
-        <div class="card s6" data-info="solarcap" data-fresh="static:DESNZ · end 2025">
-          <div class="card-head"><h3>Solar capacity, 2010–2025</h3><span class="tag">GW</span></div>
-          <div class="kv"><div><b>21.5</b><span>GW end of 2025</span></div><div><b>+3.6</b><span>GW added in 2025</span></div><div><b id="solarG">—</b><span>Growth in 2025</span></div></div>
+        <div class="card s6" data-info="solarcap" data-fresh="static:DESNZ · Dec 2026">
+          <div class="card-head"><h3>UK solar capacity</h3><span class="tag">Provisional</span></div>
+          <div class="kv"><div><b>24.2</b><span>GW · Nov 2026</span></div><div><b>21.9</b><span>GW · Dec 2025</span></div><div><b id="solarG">—</b><span>Growth in 2025</span></div></div>
           <div class="chart sm"><canvas id="cSolar" aria-label="Solar capacity over time"></canvas></div>
-          <p class="note">2025 was a record year, led by rooftop systems on homes. The dotted line shows growth on the year before (right-hand scale).</p>
+          <p class="note">Annual capacity through 2025. The dotted line shows annual growth. The November figure comes from the monthly solar release.</p>
         </div>
         <div class="card s6" data-info="batcap" data-fresh="static:Modo · Q3 2026">
           <div class="card-head"><h3>Battery storage capacity</h3><span class="tag">GB</span></div>
@@ -750,15 +779,15 @@ footer a { color: var(--accent); }
           <div class="chart sm"><canvas id="cBatCap" aria-label="GB battery storage capacity by year"></canvas></div>
           <p class="note">Operational grid-scale batteries in Great Britain. The dotted line is growth on the year before (right-hand scale); 2026 is growth so far this year.</p>
         </div>
-        <div class="card s6" data-info="nuclear" data-fresh="static:EDF · Jan 2026">
+        <div class="card s6" data-info="nuclear" data-fresh="static:EDF · Jul 2026">
           <div class="card-head"><h3>Nuclear fleet outlook</h3><span class="tag">5 stations · 6.0 GW</span></div>
           <div class="gantt" id="gantt"></div>
           <div class="price-key">
             <span><i style="background:var(--c-nuclear)"></i>Expected to generate</span>
-            <span><i style="background:color-mix(in srgb, var(--c-nuclear) 35%, transparent)"></i>Extension EDF hopes for</span>
+            <span><i style="background:color-mix(in srgb, var(--c-nuclear) 35%, transparent)"></i>Proposed extension</span>
             <span><i style="background:repeating-linear-gradient(135deg, var(--c-nuclear) 0 4px, transparent 4px 7px)"></i>Under construction</span>
           </div>
-          <p class="note">End dates from EDF's fleet updates. EDF hopes to run Heysham 1 and Hartlepool to 2030 and is seeking 20 more years for Sizewell B. Hinkley Point C (3.2 GW) is expected around 2030.</p>
+          <p class="note">EDF expects all four gas-cooled stations to run until March 2030. <a href="https://www.edfenergy.com/media-centre/milestone-moment-sizewell-b-life-extension-agreement">Sizewell B’s proposed extension</a> to 2055 remains conditional. Hinkley Point C is expected around 2030.</p>
         </div>
       </div>
     </section>
@@ -798,8 +827,8 @@ footer a { color: var(--accent); }
         <h3>Capacity data</h3>
         <ul>
           <li><a href="https://www.gov.uk/government/statistics/uk-energy-in-brief-2026" target="_blank" rel="noopener">UK Energy in Brief 2026</a> (DESNZ)</li>
-          <li><a href="https://en.wikipedia.org/wiki/Wind_power_in_the_United_Kingdom" target="_blank" rel="noopener">Wind</a> and <a href="https://en.wikipedia.org/wiki/Solar_power_in_the_United_Kingdom" target="_blank" rel="noopener">solar</a> series (DESNZ via Wikipedia)</li>
-          <li><a href="https://www.edfenergy.com/media-centre/2025-fleet-update" target="_blank" rel="noopener">EDF fleet update</a>, <a href="https://modoenergy.com/research/en/gb-bess-buildout-q3-2026-great-britain-battery-energy-storage-record-quarter-coalburn" target="_blank" rel="noopener">Modo Energy</a> (batteries)</li>
+          <li><a href="https://www.gov.uk/government/statistics/energy-trends-section-6-renewables">DESNZ wind and solar capacity (ET 6.1 and 6.3)</a></li>
+          <li><a href="https://www.edfenergy.com/media-centre/uk-energy-security-supported-further-nuclear-power-station-life-extensions" target="_blank" rel="noopener">EDF fleet update</a>, <a href="https://modoenergy.com/research/en/gb-bess-buildout-q3-2026-great-britain-battery-energy-storage-record-quarter-coalburn" target="_blank" rel="noopener">Modo Energy</a> (batteries)</li>
         </ul>
       </div>
       <div>
@@ -811,7 +840,7 @@ footer a { color: var(--accent); }
 </main>
 
 <script type="module" src="scripts/dashboard-layout.mjs"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="scripts/chart.umd.js"></script>
 <script>
 (function () {
   "use strict";
@@ -876,7 +905,9 @@ footer a { color: var(--accent); }
     pts.forEach(p => { const k = bucketKey(p.t, ms); if (!by.has(k)) by.set(k, []); by.get(k).push(p); });
     return [...by.entries()].map(([k, list]) => {
       const t = bucketStart(k, ms);
-      if (typeof list[0].v === "object") { const v = {}; Object.keys(list[0].v).forEach(f => v[f] = list.reduce((a, p) => a + (p.v[f] || 0), 0) / list.length); return { t, v }; }
+      if (list[0].v !== null && typeof list[0].v === "object") { const v = {}; Object.keys(list[0].v).forEach(f => v[f] = list.reduce((a, p) => a + (p.v[f] || 0), 0) / list.length); return { t, v }; }
+      list = list.filter(p => Number.isFinite(p.v));
+      if (!list.length) return { t, v: null, lo: null, hi: null };
       const vals = list.map(p => p.v);
       return { t, v: vals.reduce((a, b) => a + b, 0) / vals.length, lo: Math.min(...list.map(p => p.lo ?? p.v)), hi: Math.max(...list.map(p => p.hi ?? p.v)) };
     });
@@ -929,7 +960,7 @@ footer a { color: var(--accent); }
 
   /* ---------- tap-for-info text ---------- */
   const INFO = {
-    mix: "<p>Where this half-hour's electricity is coming from, as a share of what Great Britain is using. It includes rooftop solar and small wind farms, which NESO estimates because they aren't metered centrally.</p><p>The centre figure is <b>made in GB</b>: GB generation divided by GB use. Above 100% means GB is making more than it needs and exporting the rest.</p>",
+    mix: "<p>The centre shows the largest source in the selected period. Select a colour or source to inspect its share. Imports are net of exports. When GB exports overall, slices show domestic generation only.</p>",
     agile_now: "<p><b>Agile Octopus</b> sets a new price every half-hour from the day-ahead wholesale market, with a higher charge from 4pm to 7pm. It can go below zero when there's lots of wind.</p><p><b>Tracker</b> is Octopus's daily tariff: one price per day, also linked to wholesale costs.</p>",
     homegrown: "<p>How much of the electricity GB used was generated in GB. Imports are counted <b>net</b>: power flowing out to Europe and Ireland is subtracted from power flowing in.</p><p>When GB exports more than it imports, home-grown goes above 100% and there's no imports slice.</p>",
     clean: "<p>Renewables are wind, solar, hydro and biomass. Nuclear is low-carbon but not renewable. Fossil is gas; GB's last coal plant closed in September 2024.</p>",
@@ -1261,7 +1292,25 @@ footer a { color: var(--accent); }
     const parts = await Promise.all(chunks(new Date(from - 864e5), new Date(+to + 864e5), 26).map(([a, b]) =>
       getJSON(`${API.elx}/demand/outturn?settlementDateFrom=${dayISO(a)}&settlementDateTo=${dayISO(new Date(b - 1))}&format=json`, 30000)));
     return dedupe(parts.flatMap(rows), r => r.startTime).map(r => ({ t: new Date(r.startTime), v: r.initialDemandOutturn }))
-      .filter(p => p.t >= from && p.t <= to && p.v != null).sort((a, b) => a.t - b.t);
+      .filter(p => p.t >= from && p.t <= to && Number.isFinite(p.v)).sort((a, b) => a.t - b.t);
+  }
+  // The combined day-ahead endpoint can publish only transmission demand.
+  // INDO needs its national counterpart NDF. Prefer the latest issue per slot.
+  function nationalForecast(records, now) {
+    const byTime = new Map();
+    for (const r of records) {
+      const t = Date.parse(r.startTime), issue = Date.parse(r.publishTime);
+      if (r.dataset !== "NDF" || r.boundary !== "N" || !Number.isFinite(r.demand) ||
+          !Number.isFinite(t) || !Number.isFinite(issue) || issue > +now ||
+          t < +slot(now) || t >= +slot(now) + 2 * DAY || t % HH) continue;
+      if (!byTime.has(t) || issue > byTime.get(t).issue) byTime.set(t, { t: new Date(t), v: r.demand, issue });
+    }
+    return [...byTime.values()].sort((a,b) => a.t - b.t);
+  }
+  async function demandForecast(now) {
+    const from = new Date(+now - 6 * 36e5);
+    const j = await getJSON(`${API.elx}/datasets/NDF?publishDateTimeFrom=${from.toISOString()}&publishDateTimeTo=${now.toISOString()}&format=json`, 12000);
+    return nationalForecast(rows(j), now);
   }
   async function loadDemand(hours) {
     if (hours >= 720) {
@@ -1270,11 +1319,11 @@ footer a { color: var(--accent); }
         const now = new Date();
         const [recent, fc] = await Promise.allSettled([
           demandRange(new Date(now - 6 * 36e5), now),
-          getJSON(`${API.elx}/forecast/demand/day-ahead/latest?from=${now.toISOString()}&to=${new Date(+now + 2 * 864e5).toISOString()}&format=json`)
+          demandForecast(now)
         ]);
         const days = sm.days || (await repo("days")).days;
         const swingDays = days.filter(x => x.dem && x.n >= 46).slice(hours >= YEAR ? -365 : -30);
-        const fut = fc.status === "fulfilled" ? rows(fc.value).map(r => ({ t: new Date(r.startTime), v: r.nationalDemand })) : [];
+        const fut = fc.status === "fulfilled" ? fc.value : [];
         return {
           repo: true, ms: sm.ms, built: sm.built, past: band(sm.cur, "dem"), ly: band(sm.ly, "dem"), fut: [],
           latest: recent.status === "fulfilled" && recent.value.length ? recent.value[recent.value.length - 1] : null,
@@ -1286,12 +1335,12 @@ footer a { color: var(--accent); }
     const now = new Date(), from = new Date(now - hours * 36e5);
     const [past, fc, ly] = await Promise.allSettled([
       demandRange(from, now),
-      getJSON(`${API.elx}/forecast/demand/day-ahead/latest?from=${now.toISOString()}&to=${new Date(+now + 2 * 864e5).toISOString()}&format=json`),
+      demandForecast(now),
       demandRange(ago(from), new Date(+ago(now) + 2 * 864e5))
     ]);
     if (past.status !== "fulfilled" || !past.value.length) throw new Error("demand");
     const pts = past.value, last = pts[pts.length - 1].t;
-    const fut = fc.status === "fulfilled" ? dedupe(rows(fc.value), r => r.startTime).map(r => ({ t: new Date(r.startTime), v: r.nationalDemand })).filter(p => p.t > last).sort((a, b) => a.t - b.t) : [];
+    const fut = fc.status === "fulfilled" ? fc.value.filter(p => p.t > last) : [];
     return { past: pts, fut, ly: ly.status === "fulfilled" ? ly.value : [] };
   }
 
@@ -1517,7 +1566,7 @@ footer a { color: var(--accent); }
   function baseOpts(extra) {
     const ink = css("--muted"), line = css("--line");
     return Object.assign({
-      responsive: true, maintainAspectRatio: false, animation: { duration: 300 },
+      responsive: true, maintainAspectRatio: false, animation: matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 300 },
       interaction: { mode: "index", intersect: false },
       plugins: {
         legend: { display: false },
@@ -1744,10 +1793,6 @@ footer a { color: var(--accent); }
 
   /* ---------- rendering ---------- */
   function renderNow(n) {
-    if (n.mix) {
-      $("nowTime").textContent = `Half-hour starting ${hm(n.mix.from)} · ${dayFmt.format(n.mix.from)}`;
-    }
-
     const fuels = n.inst ? n.inst.fuels : null;
     if (fuels) {
       const keys = ["gas", "wind", "windEmb", "solar", "nuclear", "biomass", "storage", "hydro", "other"].filter(k => (fuels[k] || 0) > 0.005 || ((k === "solar" || k === "windEmb") && k in fuels));
@@ -1784,7 +1829,16 @@ footer a { color: var(--accent); }
     const pie = S.data.pie;
     const ok = !!(pie && pie.pct);
     ["tagMix", "tagImp", "tagClean", "tagRen"].forEach(id => setTag(id, ok, S.pieRange ? "Average" : "Live"));
-    if (!ok) { setFresh("pie", null); return; }
+    const mixTime = S.data.now?.mix?.from;
+    $("h-now").textContent = S.pieRange ? "Average mix" : "Right now";
+    $("nowTime").textContent = S.pieRange ? rangeTxt(S.pieRange) :
+      mixTime ? `Half-hour starting ${hm(mixTime)} · ${dayFmt.format(mixTime)}` : "Waiting for the latest mix";
+    if (!ok) {
+      setFresh("pie", null);
+      ["dMix", "dImp", "dClean", "dRen"].forEach(emptyChart);
+      for (const id of ["mixLegend", "impLegend", "cleanLegend", "renLegend"]) $(id).textContent = "Mix unavailable. Refresh to retry.";
+      return;
+    }
     if (pie.built) setFresh("pie", pie.built, "summary", 120);
     else if (S.pieRange) setFresh("pie", pie.at || new Date(), "data", 60);
     else setFresh("pie", S.data.now && S.data.now.mix ? S.data.now.mix.from : null, "data", 45);
@@ -1797,7 +1851,8 @@ footer a { color: var(--accent); }
 
     const sorted = ORDER.filter(f => p[f] > 0.05).sort((a, b) => p[b] - p[a]);
     const mixItems = sorted.map(f => ({ label: LABEL[f], value: p[f], color: col(f) }));
-    donut("dMix", mixItems, { big: Math.round(self) + "%", small: "made in GB" }, pctF);
+    const leader = mixItems[0];
+    donut("dMix", mixItems, { big: leader ? pctF(leader.value) : "—", small: leader?.label || "" }, pctF);
     legend("mixLegend", mixItems, pctF);
     $("dMix").setAttribute("aria-label", "Generation mix: " + sorted.map(f => `${LABEL[f]} ${Math.round(p[f])}%`).join(", "));
 
@@ -1890,12 +1945,23 @@ footer a { color: var(--accent); }
   // Line chart with optional forecast, a high-low band for bucketed ranges, and last year's line for comparison
   function lineWithForecast(id, past, fut, opts, style) {
     const ms = style.ms || 0;
+    if (ms && ms < DAY) {
+      opts.scales.x.ticks.maxTicksLimit = matchMedia("(max-width: 620px)").matches ? 4 : 7;
+      opts.scales.x.ticks.autoSkipPadding = 12;
+      opts.scales.x.ticks.callback = function(i) { return dateFmt.format(all[i].t); };
+    }
     const key = p => bucketKey(p.t, ms);
     const ly = style.ly && style.ly.length ? resample(style.ly.map(p => ({ t: new Date(+p.t + LY), v: p.v })), ms) : null;
     const lyMap = ly ? new Map(ly.map(p => [key(p), p.v])) : null;
     past = resample(past, ms); fut = ms >= WEEK ? [] : resample(fut || [], ms);
     const lastT = past.length ? past[past.length - 1].t : 0;
-    const all = [...past, ...fut.filter(p => p.t > lastT)];
+    const all = [...past];
+    for (const p of fut) {
+      if (p.t <= lastT) continue;
+      const step = ms || HH;
+      for (let t = +all.at(-1).t + step; t < +p.t; t += step) all.push({ t: new Date(t), v: null });
+      all.push(p);
+    }
     const n = past.length;
     const o = opts;
     const hidden = /^(High|Low)$/;
@@ -1933,9 +1999,19 @@ footer a { color: var(--accent); }
 
   function renderDemand() {
     const d = S.data.dem, h = S.demRange, ms = d && d.repo ? d.ms : bucketFor(h);
-    $("demTitle").textContent = d && d.repo ? `National demand, ${rangeTxt(h)}` : `National demand, ${rangeTxt(h)} and next 2 days`;
-    setTag("tagDem", !!d, d && d.repo ? "Summary" : "Live"); setTag("tagDemS", !!d);
-    if (!d) { emptyChart("cDem"); setFresh("dem", null); return; }
+    const forecast = d?.fut?.length > 0;
+    $("demTitle").textContent = `National demand, ${rangeTxt(h)}` + (forecast ? " and forecast" : "");
+    const tag = d?.repo ? "Summary" : "Live";
+    setTag("tagDem", !!d, tag); setTag("tagDemS", !!d, tag);
+    if (!d) {
+      emptyChart("cDem"); setFresh("dem", null);
+      document.querySelectorAll('[data-info="demand_figs"] .stat b, [data-info="demand_figs"] .stat small[id]').forEach(el => el.textContent = "—");
+      $("demNote").textContent = "National demand is unavailable. Refresh to try again.";
+      return;
+    }
+    $("demNote").textContent = d.repo ? "The shaded band shows the lowest and highest half-hours in each period." :
+      forecast ? `Dashed line shows forecast national demand through ${dhm(d.fut.at(-1).t)}. ${d.ly.length ? "Dotted line shows the same weekdays last year." : ""}` :
+      "Showing measured demand. The national forecast is unavailable.";
     if (d.repo) setFresh("dem", d.built, "summary", 120); else setFresh("dem", d.past[d.past.length - 1].t, "data", 90);
     const accent = css("--accent");
     const o = baseOpts();
@@ -1956,7 +2032,8 @@ footer a { color: var(--accent); }
     $("dMin").textContent = gw(loV(mn)); $("dMinT").textContent = whenB(mn.t, ms, h);
     $("dAvg").textContent = gw(av); $("dAvgT").textContent = rangeTxt(h);
     const pk = d.fcPeak || (d.fut.length ? d.fut.reduce((a, p) => p.v > a.v ? p : a) : null);
-    if (pk) { $("dFc").textContent = gw(pk.v); $("dFcT").textContent = dhm(pk.t); }
+    $("dFc").textContent = pk ? gw(pk.v) : "—";
+    $("dFcT").textContent = pk ? dhm(pk.t) : "Forecast unavailable";
     let swing = d.swing;
     if (swing == null) {
       const byDay = new Map();
@@ -2187,9 +2264,10 @@ footer a { color: var(--accent); }
 
   /* ---------- static capacity charts ---------- */
   const YEARS = Array.from({ length: 16 }, (_, i) => 2010 + i);
-  const ONSHORE = [4080, 4758, 6035, 7586, 8573, 9212, 10833, 12597, 13425, 13998, 14075, 14493, 14840, 15424, 16166, 16438];
-  const OFFSHORE = [1341, 1838, 2995, 3696, 4501, 5094, 5923, 6958, 8151, 9856, 10351, 11176, 13768, 14653, 15836, 16570];
-  const SOLAR = [95, 965, 1736, 2822, 5378, 9118, 11562, 12690, 12992, 13265, 13579, 13965, 14660, 16238, 17848, 21481];
+  // DESNZ ET 6.1, December 2026, Annual C:R in MW. Offshore includes floating.
+  const ONSHORE = [4080, 4758, 6035, 7586, 8573, 9212.24, 10832.53, 12597.15, 13424.85, 13998.33, 14075.07, 14492.75, 14840.36, 15531.89, 16199.27, 16430.69];
+  const OFFSHORE = [1341, 1838, 2995, 3696, 4501, 5093.5, 5293.4, 6987.85, 8180.5, 9888.3, 10382.85, 11255.48, 13847.48, 14734.68, 16139.68, 16649.68];
+  const SOLAR = [95, 1000, 1754, 2937, 5528, 9601.22, 11914.02, 12760.02, 13059.07, 13344.84, 13772.24, 14251.35, 14812.56, 17574.21, 19429.91, 21914.97];
   const WIND = ONSHORE.map((v, i) => v + OFFSHORE[i]);
   const growth = arr => arr.map((v, i) => i ? (v / arr[i - 1] - 1) * 100 : null);
   const WIND_G = growth(WIND), SOLAR_G = growth(SOLAR);
@@ -2291,21 +2369,21 @@ footer a { color: var(--accent); }
   }
 
   function renderGantt() {
-    const start = 2026, end = 2037, span = end - start;
+    const start = 2026, end = 2036, span = end - start;
     const pos = y => ((y - start) / span) * 100;
     const fleet = [
-      { n: "Hartlepool", mw: 1185, to: 2028.25, ext: 2030 },
-      { n: "Heysham 1", mw: 1222, to: 2028.25, ext: 2030 },
+      { n: "Hartlepool", mw: 1185, to: 2030.25 },
+      { n: "Heysham 1", mw: 1222, to: 2030.25 },
       { n: "Heysham 2", mw: 1230, to: 2030.25 },
       { n: "Torness", mw: 1205, to: 2030.25 },
-      { n: "Sizewell B", mw: 1195, to: 2035, ext: 2037 },
-      { n: "Hinkley Point C", mw: 3200, from: 2030, to: 2037, plan: true }
+      { n: "Sizewell B", mw: 1195, to: 2035, ext: 2055 },
+      { n: "Hinkley Point C", mw: 3200, from: 2030, to: end, plan: true }
     ];
-    const ticks = []; for (let y = start; y <= end; y += 2) ticks.push(`<span>${y}</span>`);
+    const ticks = []; for (let y = start; y <= end; y += 2) ticks.push(`<span style="left:${pos(y)}%">${y}</span>`);
     $("gantt").innerHTML = fleet.map(f => {
       const a = pos(f.from || start), b = pos(Math.min(f.to, end));
       let bars = `<i class="${f.plan ? "plan" : ""}" style="left:${a}%;width:${b - a}%"></i>`;
-      if (f.ext) bars += `<i class="ext" style="left:${b}%;width:${pos(f.ext) - b}%"></i>`;
+      if (f.ext) bars += `<i class="ext" style="left:${b}%;width:${pos(Math.min(f.ext, end)) - b}%"></i>`;
       return `<div class="g-row"><span>${f.n} <small>${(f.mw / 1000).toFixed(2)} GW</small></span><div class="g-track">${bars}</div></div>`;
     }).join("") + `<div class="g-axis"><span></span><div class="g-ticks">${ticks.join("")}</div></div>`;
   }
@@ -2315,10 +2393,12 @@ footer a { color: var(--accent); }
   function renderBattery() {
     const B = S.data.bat, h = S.batRange;
     $("batTitle").textContent = `Grid batteries, ${rangeTxt(h)}`;
-    setTag("tagBat", !!B, "Hourly"); setTag("tagBatS", !!B, "Hourly");
+    setTag("tagBat", !!B, "Half-hourly"); setTag("tagBatS", !!B, "Half-hourly");
     if (!B) { emptyChart("cBat"); setFresh("bat", null); return; }
-    const cut = Date.now() - h * 36e5;
-    const pts = B.hh.filter(r => r[0] >= cut).map(r => ({ t: new Date(r[0]), dis: r[1], chg: r[2], net: r[1] - r[2] }));
+    // Count complete settlement slots, even between half-hour boundaries.
+    const end = Math.min(+slot(new Date()) + HH, B.hh.at(-1)[0] + HH);
+    const cut = end - h * 36e5;
+    const pts = B.hh.filter(r => r[0] >= cut && r[0] < end).map(r => ({ t: new Date(r[0]), dis: r[1], chg: r[2], net: r[1] - r[2] }));
     if (!pts.length) { emptyChart("cBat"); return; }
     setFresh("bat", pts[pts.length - 1].t, "data", 120);
     const o = baseOpts();
@@ -2343,7 +2423,8 @@ footer a { color: var(--accent); }
     const pk = pts.reduce((a, p) => p.net > a.net ? p : a), pc = pts.reduce((a, p) => p.net < a.net ? p : a);
     $("bPk").textContent = gw(Math.max(0, pk.net)); $("bPkT").textContent = dhm(pk.t);
     $("bPc").textContent = gw(Math.max(0, -pc.net)); $("bPcT").textContent = dhm(pc.t);
-    $("batNote").textContent = `Planned output from ${B.units} identified battery BM units (${gw(B.capMW)} registered export capacity). Not a whole-fleet or metered total: grid instructions can change actual delivery. Updated hourly.`;
+    const coverage = pts.length === h * 2 ? "" : `Partial data · ${pts.length} of ${h * 2} half-hours. `;
+    $("batNote").textContent = coverage + `Planned output from ${B.units} identified battery BM units (${gw(B.capMW)} registered export capacity). Not a whole-fleet or metered total: grid instructions can change actual delivery. Latest plan ends at ${dhm(new Date(end))}.`;
     $("batFigNote").textContent = `Over the ${rangeTxt(h)}, notified discharge was ${energy(dis)} and notified charging was ${energy(chg)}. The difference also reflects energy stored before or after the period; it is not a measured efficiency figure.`;
   }
 
@@ -2504,11 +2585,32 @@ footer a { color: var(--accent); }
     else { chip.classList.add("live"); $("statusText").textContent = "Partial"; }
   }
   // Runs a loader; on failure keeps the last good data so a brief outage doesn't blank the page
+  const pendingLoads = Object.create(null);
   async function run(key, loader, render) {
-    try { S.data[key] = await loader(); S.live[key] = true; }
-    catch (e) { S.live[key] = false; if (!S.data[key + "Ok"]) S.data[key] = null; }
-    if (S.live[key]) S.data[key + "Ok"] = true;
-    render(); updateStatus();
+    const request = pendingLoads[key] = (pendingLoads[key] || 0) + 1;
+    try {
+      const result = await loader();
+      if (pendingLoads[key] !== request) return;
+      S.data[key] = result;
+      S.data[key + "Ok"] = S.live[key] = true;
+    } catch {
+      if (pendingLoads[key] !== request) return;
+      S.live[key] = false;
+      if (!S.data[key + "Ok"]) S.data[key] = null;
+    }
+    try {
+      render();
+      if (!S.live[key] && S.data[key]) {
+        for (const id of ({ dem: ["tagDem", "tagDemS"], mid: ["tagMid"], pie: ["tagMix", "tagImp", "tagClean", "tagRen"], yoy: ["tagYoY"], bat: ["tagBat", "tagBatS"], rec: ["tagRec"] }[key] || [])) {
+          if ($(id)) { $(id).textContent = "Delayed"; $(id).classList.add("ex"); }
+        }
+      }
+    } catch (error) {
+      console.error("Chart failed", key, error);
+      S.live[key] = S.data[key + "Ok"] = false;
+      S.data[key] = null;
+      render();
+    } finally { updateStatus(); }
   }
 
   async function refreshNow() {
@@ -2527,7 +2629,11 @@ footer a { color: var(--accent); }
     return m ? { pct: netPct(n.mix.pct, m.self), self: m.self, netGW: m.netGW, imp: m.imp, exp: m.exp } : { pct: n.mix.pct, gross: true };
   }
   function refreshPies() {
-    if (!S.pieRange) { S.data.pie = nowPie(S.data.now); renderPies(); return; }
+    if (!S.pieRange) {
+      pendingLoads.pie = (pendingLoads.pie || 0) + 1;
+      delete S.live.pie;
+      S.data.pie = nowPie(S.data.now); renderPies(); updateStatus(); return;
+    }
     const h = S.pieRange;
     return run("pie", async () => {
       if (h >= 720) {
@@ -2711,6 +2817,14 @@ footer a { color: var(--accent); }
   window.addEventListener("pylon:layout", () => requestAnimationFrame(() => {
     Object.values(S.charts).forEach(c => { if (c.canvas.getClientRects().length) c.resize(); });
   }));
+  const jumpTop = $("jumpTop");
+  const syncJump = () => { jumpTop.hidden = window.scrollY < window.innerHeight * 0.8; };
+  window.addEventListener("scroll", syncJump, { passive: true });
+  jumpTop.addEventListener("click", () => {
+    window.scrollTo({ top: 0 });
+    document.querySelector("#dashboardNav a")?.focus({ preventScroll: true });
+  });
+  syncJump();
   decorateCards();
   syncHistButtons();
   renderGantt();
