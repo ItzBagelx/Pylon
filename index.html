@@ -359,7 +359,16 @@ footer a { color: var(--accent); }
 }
 .pin-placeholder { grid-column: span 12; margin: 0; padding: 12px 16px; border: 1px dashed var(--line); border-radius: var(--r); font-size: 13px; }
 .pin-placeholder a { color: var(--accent); }
-.generation-chart { height: 320px; }
+.generation-chart { height: 300px; }
+.source-key { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.source-key button { display: inline-flex; align-items: center; gap: 6px; background: transparent;
+  color: var(--ink); font: 600 13px var(--body); padding: 7px 6px; border-radius: 6px;
+  cursor: pointer; border: 1px solid transparent; min-height: 34px; }
+.source-key button:hover { background: var(--surface-2); }
+.source-key i { width: 17px; height: 3px; border-radius: 2px; background: var(--source); }
+.source-key button[aria-pressed=false] { text-decoration: line-through; color: var(--muted); }
+.source-key button[aria-pressed=false] i { background: var(--line); }
+@media (max-width: 620px) { .source-key { gap: 0 4px; } .source-key button { font-size: 12px; padding: 6px 4px; } }
 @media (max-width: 620px) { .generation-chart { height: 270px; } .seg[aria-label="Generation time range"] { width: 100%; flex-wrap: nowrap; } .seg[aria-label="Generation time range"] button { flex: 1; min-width: 0; padding-inline: 8px; font-size: 12px; white-space: nowrap; } }
 .legend .lg span { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 590px) {
@@ -553,12 +562,16 @@ footer a { color: var(--accent); }
         <div class="seg" role="group" aria-label="Outlook time range">
           <button type="button" data-fc="0" aria-pressed="true">Past + outlook</button>
           <button type="button" data-fc="24" aria-pressed="false">Next 24 h</button>
-          <button type="button" data-fc="72" aria-pressed="false">Next 3 days</button>
+          <button type="button" data-fc="72" aria-pressed="false">Up to 3 days</button>
         </div>
       </div>
       <div class="grid">
         <div class="card s8" data-info="forecast" data-fresh="fc">
           <div class="card-head"><h3>Wind and solar output</h3><span class="tag" id="tagFc">—</span></div>
+          <div class="seg" id="windMode" role="group" aria-label="Wind forecast method" hidden>
+            <button type="button" data-windmode="adjusted" aria-pressed="true">Pylon estimate</button>
+            <button type="button" data-windmode="official" aria-pressed="false">Original forecast</button>
+          </div>
           <div class="chart"><canvas id="cFc" aria-label="Wind and solar output for the selected time range"></canvas></div>
           <p class="note" id="fcNote">Solid is reported output; dashed is forecast. Small wind farms and solar are estimated.</p>
         </div>
@@ -597,12 +610,13 @@ footer a { color: var(--accent); }
         <div class="card s8" data-info="history" data-fresh="hist">
           <div class="card-head"><h3 id="histTitle">GB generation by source, last 24 hours</h3><span class="tag" id="tagHist">—</span></div>
           <div class="stats generation-stats">
-            <div class="stat"><span>Period average</span><b id="genAvg">—</b></div>
+            <div class="stat"><span>Total average</span><b id="genAvg">—</b></div>
             <div class="stat"><span id="genPeakLabel">Highest half-hour</span><b id="genPeak">—</b></div>
             <div class="stat"><span>Energy in view</span><b id="genEnergy">—</b></div>
             <div class="stat"><span>Data coverage</span><b id="genCoverage">—</b></div>
           </div>
           <div class="chart generation-chart"><canvas id="cHist" role="img" aria-label="GB generation by source over time"></canvas></div>
+          <div id="sourceKey" class="source-key" role="group" aria-label="Show or hide generation sources"></div>
           <p class="note" id="histNote">Half-hourly GB generation, including solar and small wind farms. Imports excluded.</p>
         </div>
         <div class="card s4" data-info="summary" data-fresh="hist">
@@ -967,7 +981,7 @@ footer a { color: var(--accent); }
     renewables: "<p>The split within renewable output only. The centre shows renewables as a share of everything GB used.</p><p>Biomass, mostly wood pellets burned at Drax, counts as renewable in official statistics, though how green it is is debated.</p>",
     byfuel: "<p>Live 5-minute output from power stations on the high-voltage transmission network, from Elexon.</p><p>Two NESO estimates fill the gaps: <b>solar</b> and <b>embedded wind</b> (small wind farms on local networks). Solar runs about two hours behind; embedded wind is NESO's estimate for this half-hour.</p><p>Imports are net of exports.</p>",
     ic: "<p>Undersea cables linking GB to France, Belgium, the Netherlands, Denmark, Norway and Ireland. Positive numbers flow into GB; negative numbers are exports.</p><p>Power flows towards whichever side is more expensive at the time.</p>",
-    history: "<p>GB generation in GW from Elexon and NESO, including solar and small-wind estimates. Imports and pumping demand are excluded. Dashed periods include forecast embedded output while reported estimates are pending.</p><p>24 hours shows half-hours; 7 days shows hourly means with the half-hourly range; 30 days shows daily means; the last year shows weekly means across 365 complete UK days. Hover or touch for readings and coverage. Gaps are not interpolated.</p>",
+    history: "<p>Each source uses the same GW scale. Select a source below the graph to hide or restore it. Figures above the graph cover all sources. GB generation comes from Elexon and NESO, including solar and small-wind estimates. Imports and pumping demand are excluded. Dashed periods include forecast embedded output while reported estimates are pending.</p><p>24 hours shows half-hours; 7 days shows hourly means with the half-hourly range; 30 days shows daily means; the last year shows weekly means across 365 complete UK days. Hover or touch for readings and coverage. Gaps are not interpolated.</p>",
     summary: "<p>The generation mix across the selected period, weighted by the number of reported half-hours. Solar and small wind farms are estimated. Imports are excluded.</p>",
     yoy: "<p><b>Last 12 months</b> compares the last 52 whole weeks (Monday to Sunday) with the 52 weeks before them. <b>Last 30 days</b> compares the last 30 whole days with the same 30 days 52 weeks earlier, so weekdays line up. The part-week or part-day so far is left out, so both sides are complete.</p><p><b>Made in GB</b> is home-grown generation as a share of what GB used, with imports counted net of exports; above 100% means GB was a net exporter.</p><p><b>pts</b> means percentage points: going from 30% to 33% is +3 pts. <b>Growth</b> compares average output in GW, so +10% means 10% more power than a year earlier.</p><p>Green means a move towards cleaner power; red means a move towards gas.</p>",
     demand: "<p><b>National demand</b> is the electricity drawn from the transmission network by homes and businesses. Rooftop solar and small wind farms reduce it, which is why it dips around midday on sunny days.</p><p>Long ranges show the average line with a shaded band from each period's lowest to highest half-hour. The dotted line is the same time a year earlier.</p>",
@@ -984,7 +998,7 @@ footer a { color: var(--accent); }
     batcap: "<p>Grid-scale battery capacity in Great Britain. GW is how fast batteries can charge or discharge; GWh is how much energy they hold. Most GB batteries hold one to two hours at full power.</p><p>2020 is from RenewableUK; 2021 is worked out from Modo Energy's 2022 review; later years are Modo Energy.</p>",
     battery: "<p>Green bars show planned battery discharge; pink bars show planned charging. The chart covers identified battery BM units, not every battery site in Great Britain. One site can have several BM units.</p><p>These are <b>physical notifications</b>: operators' planned positions before accepted balancing instructions. They are not meter readings, and grid instructions or response services can change actual delivery. The tracked list combines name matches with additional units classified as batteries by NESO.</p>",
     battery_figs: "<p>Planned discharge and charge integrate the published notifications over the selected period, in megawatt-hours (MWh). They are not settled meter readings, and their difference is not a measure of battery efficiency.</p>",
-    forecast: "<p><b>Wind</b> combines large wind farms, metered by Elexon, with NESO's estimates for small farms. <b>Solar</b> is NESO's estimate for solar panels. The two curves show their output separately in GW.</p><p><b>Solid</b> lines show reported outturn. <b>Dashed</b> lines show forecasts, including recent periods where outturn is not yet available. Small-farm wind and solar are estimates even in the reported history. Missing readings remain gaps.</p><p>The chart covers the last 48 hours and the shared forecast window, up to 3 days ahead. Hover or touch for the half-hour's values and whether they are forecasts.</p>",
+    forecast: "<p>The Pylon estimate compares the last two complete metered wind readings with the same forecast run. It fades that difference to zero over six hours. The original forecast assumes no curtailment. Actual output may differ in both views. Solar and small-farm forecasts are unchanged.</p><p><b>Wind</b> combines large wind farms, metered by Elexon, with NESO's estimates for small farms. <b>Solar</b> is NESO's estimate for solar panels. The two curves show their output separately in GW.</p><p><b>Solid</b> lines show reported outturn. <b>Dashed</b> lines show forecasts, including recent periods where outturn is not yet available. Small-farm wind and solar are estimates even in the reported history. Missing readings remain gaps.</p><p>The chart covers the last 48 hours and the shared forecast window, up to 3 days ahead. Hover or touch for the half-hour's values and whether they are forecasts.</p>",
     forecast_figs: "<p><b>Latest wind</b> combines the latest metered large-farm reading with the small-farm estimate for that same half-hour. Its timestamp says when the small-farm value is a forecast.</p><p>The other figures are the highest and lowest forecast half-hours from the current half-hour onwards. Daily averages use the available forecast hours; <b>(part)</b> marks an incomplete day.</p>",
     records: "<p>The highest and lowest half-hours and days in NESO and Elexon data for the chosen period. Share records are a share of what GB used, with imports counted net.</p><p><b>New</b> means the record was set in the last 7 days. <b>2-yr</b> means it's also the record across all two years of data.</p><p>Battery records only go back to when Pylon started tracking batteries.</p>"
   };
@@ -1300,8 +1314,8 @@ footer a { color: var(--accent); }
     const byTime = new Map();
     for (const r of records) {
       const t = Date.parse(r.startTime), issue = Date.parse(r.publishTime);
-      if (r.dataset !== "NDF" || r.boundary !== "N" || !Number.isFinite(r.demand) ||
-          !Number.isFinite(t) || !Number.isFinite(issue) || issue > +now ||
+      if (r.dataset !== "NDF" || r.boundary !== "N" || !Number.isFinite(r.demand) || r.demand <= 0 ||
+          !Number.isFinite(t) || !Number.isFinite(issue) || issue > +now || +now - issue > 6 * 36e5 ||
           t < +slot(now) || t >= +slot(now) + 2 * DAY || t % HH) continue;
       if (!byTime.has(t) || issue > byTime.get(t).issue) byTime.set(t, { t: new Date(t), v: r.demand, issue });
     }
@@ -1880,7 +1894,38 @@ footer a { color: var(--accent); }
     legend("renLegend", renItems, pctF);
   }
 
+  const hiddenFuels = new Set();
+  function sourceLines(pts, fuels, line) {
+    return fuels.map(f => ({
+      ...line, fuel: f, label: LABEL[f], data: pts.map(p => p.v?.[f] ?? null),
+      borderColor: col(f), backgroundColor: col(f), fill: false, yAxisID: "y",
+      borderWidth: 2.2, hidden: hiddenFuels.has(f),
+      segment: f === "wind" || f === "solar" ? line.segment : undefined
+    }));
+  }
+  function sourceControls(datasets) {
+    const key = $("sourceKey");
+    key.replaceChildren();
+    for (const [i,ds] of datasets.entries()) {
+      const b = document.createElement("button");
+      b.type = "button"; b.setAttribute("aria-pressed", String(!ds.hidden));
+      b.setAttribute("aria-controls","cHist");
+      const swatch = document.createElement("i");
+      swatch.style.setProperty("--source", ds.borderColor);
+      b.append(swatch, ds.label);
+      b.addEventListener("click", () => {
+        const chart = S.charts.cHist, show = !chart.isDatasetVisible(i);
+        if (!show && chart.getVisibleDatasetCount() === 1) return;
+        if (show) hiddenFuels.delete(ds.fuel); else hiddenFuels.add(ds.fuel);
+        b.setAttribute("aria-pressed", String(show));
+        chart.setDatasetVisibility(i, show);
+        chart.update("none");
+      });
+      key.append(b);
+    }
+  }
   function renderHistory() {
+    $("sourceKey").replaceChildren();
     const pts = S.data.hist, total = S.unit === "total";
     $("histTitle").textContent = (total ? "GB generation, " : "GB generation by source, ") + rangeTxt(S.range);
     const ms = pts?.meta.ms || (S.range === 24 ? HH : S.range === 168 ? 36e5 : S.range === 720 ? DAY : WEEK);
@@ -1900,9 +1945,11 @@ footer a { color: var(--accent); }
     const energy = pts.meta.avgTotal * pts.meta.n / 2;
     $("genEnergy").textContent = energy >= 10000 ? p1(energy / 1000) + " TWh" : Math.round(energy).toLocaleString("en-GB") + " GWh";
     $("genCoverage").textContent = p1(pts.meta.coverage * 100) + "%";
-    $("histNote").textContent = resolution + (S.range >= 720 ? ` · last ${S.range === 720 ? 30 : 365} complete UK days` : "") + (S.range >= YEAR ? "; final point is the shorter remaining period" : "") + ". Imports excluded; gaps stay blank." + (pts.some(p => p.estimated) ? " Dashed: includes forecast small-wind/solar while outturn is pending." : " Includes estimated solar and small wind farms.");
+    $("histNote").textContent = (total ? "" : "Select a source to hide or show its line. ") +
+      (S.range >= YEAR ? "The last point covers the remaining day. " : "") +
+      "Imports excluded. " + (pts.some(p => p.estimated) ? "Dashes mark forecasts for small wind farms and solar." : "Includes estimated solar and small wind farms.");
     $("cHist").setAttribute("aria-label", `${$("histTitle").textContent}. ${resolution}, in gigawatts. Imports excluded.`);
-    const opts = baseOpts(), accent = css("--accent"), surf = css("--surface");
+    const opts = baseOpts(), accent = css("--accent");
     opts.scales.y.beginAtZero = true; opts.scales.y.ticks.callback = v => v + " GW";
     opts.scales.x.ticks.maxTicksLimit = matchMedia("(max-width: 620px)").matches ? 4 : 7;
     const labels = pts.map(p => S.range === 24 ? hm(p.t) : S.range >= YEAR ? new Intl.DateTimeFormat("en-GB", { month: "short", year: "2-digit", timeZone: "Europe/London" }).format(p.t) : dateFmt.format(p.t));
@@ -1916,10 +1963,14 @@ footer a { color: var(--accent); }
       );
       datasets.push({ ...line, label: "GB generation", data: pts.map(p => p.total), borderColor: accent, backgroundColor: accent + "12", fill: "origin" });
     } else {
-      opts.scales.y.stacked = true;
-      datasets = ORDER.filter(f => f !== "imports" && valid.some(p => (p.v[f] || 0) > .01)).map(f => ({ ...line, label: LABEL[f], data: pts.map(p => p.v ? p.v[f] : null), borderColor: surf, borderWidth: .5, backgroundColor: col(f) + "dd", fill: true, stack: "generation" }));
+      opts.scales.y.stacked = false;
+      const fuels = ORDER.filter(f => f !== "imports" && valid.some(p => p.v[f] > 0))
+        .sort((a,b) => pts.meta.avg[b] - pts.meta.avg[a]);
+      if (fuels.every(f => hiddenFuels.has(f))) hiddenFuels.clear();
+      datasets = sourceLines(pts, fuels, line);
+      sourceControls(datasets);
+      opts.plugins.tooltip.itemSort = (a,b) => b.parsed.y - a.parsed.y;
     }
-    opts.plugins.legend = { display: !total, position: "bottom", labels: { color: css("--ink"), usePointStyle: true, pointStyle: "rectRounded", boxWidth: 9, boxHeight: 9, padding: 12, font: { family: "Archivo", size: 12 } } };
     opts.plugins.tooltip.filter = c => !/^Half-hourly (low|high)$/.test(c.dataset.label) && c.parsed.y != null;
     const fullDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" });
     opts.plugins.tooltip.callbacks = {
@@ -1928,10 +1979,10 @@ footer a { color: var(--accent); }
         if (ms < DAY) return `${dhm(p.t)}–${hm(new Date(p.end))} · ${ms === HH ? "half-hour" : "hourly average"}`;
         return `${fullDate.format(p.t)}${ms > DAY ? "–" + fullDate.format(new Date(p.end - 1)) : ""} · ${ms === DAY ? "daily average" : Math.round((p.end - p.t) / DAY) + "-day average"}`;
       },
-      label: c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(1)} GW`,
+      label: c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(total ? 1 : 2)} GW`,
       footer: c => {
         const p = pts[c[0].dataIndex];
-        return [!total ? `GB total: ${p.total.toFixed(1)} GW` : S.range === 168 ? `Half-hours: ${p.lo.toFixed(1)}–${p.hi.toFixed(1)} GW` : "", p.n < p.expected ? `${p.n} of ${p.expected} half-hours available` : "", p.estimated ? "Includes forecast embedded wind/solar" : ""].filter(Boolean).join("\n");
+        return [total && S.range === 168 ? `Half-hours: ${p.lo.toFixed(1)}–${p.hi.toFixed(1)} GW` : "", p.n < p.expected ? `${p.n} of ${p.expected} half-hours available` : "", p.estimated ? "Includes forecast embedded wind/solar" : ""].filter(Boolean).join("\n");
       }
     };
     mount("cHist", { type: "line", data: { labels, datasets }, options: opts });
@@ -1945,7 +1996,7 @@ footer a { color: var(--accent); }
   // Line chart with optional forecast, a high-low band for bucketed ranges, and last year's line for comparison
   function lineWithForecast(id, past, fut, opts, style) {
     const ms = style.ms || 0;
-    if (ms && ms < DAY) {
+    if ((ms && ms < DAY) || (id === "cDem" && S.demRange === 168)) {
       opts.scales.x.ticks.maxTicksLimit = matchMedia("(max-width: 620px)").matches ? 4 : 7;
       opts.scales.x.ticks.autoSkipPadding = 12;
       opts.scales.x.ticks.callback = function(i) { return dateFmt.format(all[i].t); };
@@ -1965,7 +2016,7 @@ footer a { color: var(--accent); }
     const n = past.length;
     const o = opts;
     const hidden = /^(High|Low)$/;
-    if (fut.length) o.plugins.nowLine = { index: n - 1, label: "NOW" };
+    if (fut.length) o.plugins.nowLine = { index: Math.min(all.length-1, n-1 + Math.max(0, (Date.now() - lastT)/(ms || HH))), label: "NOW" };
     if (ms < DAY && S[style.rangeKey] > 24) o.plugins.dayRules = { times: all.map(p => p.t) };
     o.plugins.legend = { display: true, position: "bottom", labels: { color: css("--ink"), usePointStyle: true, pointStyle: "line", padding: 14, font: { family: "Archivo", size: 12 }, filter: it => !hidden.test(it.text) } };
     o.plugins.tooltip.filter = c => c.parsed.y != null && !hidden.test(c.dataset.label) && !(c.dataset.label === "Forecast" && c.dataIndex === n - 1);
@@ -1998,7 +2049,7 @@ footer a { color: var(--accent); }
   const whenB = (t, ms, h) => ms >= WEEK ? "Week of " + dayFmt.format(t) : ms === DAY && h >= 720 ? dayFmt.format(t) : tWhen(t, h);
 
   function renderDemand() {
-    const d = S.data.dem, h = S.demRange, ms = d && d.repo ? d.ms : bucketFor(h);
+    const d = S.data.dem, h = S.demRange, ms = d && d.repo ? d.ms : h <= 168 ? 0 : bucketFor(h);
     const forecast = d?.fut?.length > 0;
     $("demTitle").textContent = `National demand, ${rangeTxt(h)}` + (forecast ? " and forecast" : "");
     const tag = d?.repo ? "Summary" : "Live";
@@ -2012,6 +2063,7 @@ footer a { color: var(--accent); }
     $("demNote").textContent = d.repo ? "The shaded band shows the lowest and highest half-hours in each period." :
       forecast ? `Dashed line shows forecast national demand through ${dhm(d.fut.at(-1).t)}. ${d.ly.length ? "Dotted line shows the same weekdays last year." : ""}` :
       "Showing measured demand. The national forecast is unavailable.";
+    if (forecast) $("demNote").textContent += " Latest issue " + dhm(new Date(Math.max(...d.fut.map(p => p.issue)))) + ".";
     if (d.repo) setFresh("dem", d.built, "summary", 120); else setFresh("dem", d.past[d.past.length - 1].t, "data", 90);
     const accent = css("--accent");
     const o = baseOpts();
@@ -2511,18 +2563,20 @@ footer a { color: var(--accent); }
   }
 
   /* ---------- wind and solar outlook ---------- */
-  function outlookPoints(F, now = Date.now()) {
+  function outlookPoints(F, now = Date.now(), adjusted = false) {
+    const estimates = new Map(adjusted ? F.windEstimate || [] : []);
     const cut = Math.floor(now / HH) * HH, from = cut - 2 * DAY;
     const rows = [...(F.past || []), ...(F.fut || [])];
     const valid = row => Array.isArray(row) && Number.isFinite(row[0]);
-    const future = rows.filter(row => valid(row) && row[0] >= cut && row.slice(1, 4).every(Number.isFinite));
+    const future = rows.filter(row => valid(row) && row[0] >= cut && row.length >= 4 && row.slice(1, 4).every(Number.isFinite));
     const end = Math.min(cut + 3 * DAY, future.length ? Math.max(...future.map(row => row[0])) + HH : cut);
     const byTime = new Map(rows.filter(valid).map(row => [row[0], row]));
     const points = [];
     for (let t = from; t < end; t += HH) {
       const row = byTime.get(t);
-      const wind = row && Number.isFinite(row[1]) && Number.isFinite(row[2]) ? row[1] + row[2] : null;
-      points.push({ t: new Date(t), wind, solar: row && Number.isFinite(row[3]) ? row[3] : null, flags: row ? F.v >= 2 ? row[4] || 0 : t >= cut ? 3 : 0 : 0 });
+      const corrected = t >= cut && Number.isFinite(estimates.get(t));
+      const wind = row && Number.isFinite(row[1]) && Number.isFinite(row[2]) ? (corrected ? estimates.get(t) : row[1]) + row[2] : null;
+      points.push({ t: new Date(t), wind, corrected, solar: row && Number.isFinite(row[3]) ? row[3] : null, flags: row ? F.v >= 2 ? row[4] || 0 : t >= cut ? 3 : 0 : 0 });
     }
     return points;
   }
@@ -2538,11 +2592,16 @@ footer a { color: var(--accent); }
       $("fcNote").textContent = "The outlook is temporarily unavailable. Use Refresh to try again.";
       return;
     }
-    const allPoints = outlookPoints(F, now);
+    const stale = (stamp, hours) => !Number.isFinite(Date.parse(stamp)) || now - Date.parse(stamp) > hours * 36e5;
+    const delayed = !!S.data.fcRefreshError || stale(F.built,1.5) || stale(F.windPublished,6) || stale(F.embeddedPublished,3);
+    const available = !delayed && F.windEstimate?.some(([t]) => t >= cut);
+    $("windMode").hidden = !available;
+    const adjusted = available && S.windMode !== "official";
+    const allPoints = outlookPoints(F, now, adjusted);
     const selected = S.fcRange ? allPoints.filter(p => +p.t >= cut && +p.t < cut + S.fcRange * 36e5) : allPoints;
     const points = selected.length ? selected : [{ t: new Date(cut), wind: null, solar: null, flags: 3 }];
     const future = points.filter(p => +p.t >= cut && p.wind != null && p.solar != null);
-    const delayed = !!S.data.fcRefreshError || !Number.isFinite(Date.parse(F.built)) || now - Date.parse(F.built) > 90 * 60000;
+
     S.live.fc = !!future.length && !delayed;
     setTag("tagFc", !!future.length, "Forecast"); setTag("tagFcS", !!future.length, "Forecast");
     if (delayed && future.length) for (const id of ["tagFc", "tagFcS"]) { $(id).textContent = "Delayed"; $(id).classList.add("ex"); }
@@ -2560,7 +2619,7 @@ footer a { color: var(--accent); }
       title: c => { const t = points[c[0].dataIndex].t; return `${dhm(t)}–${hm(new Date(+t + HH))}`; },
       label: c => {
         const p = points[c.dataIndex], wind = c.dataset.role === "wind";
-        const kind = wind ? p.flags & 1 ? "forecast" : p.flags & 2 ? "includes small-farm forecast" : "metered + small-farm estimate" : p.flags & 2 ? "forecast" : "estimate";
+        const kind = wind ? p.corrected ? "Pylon estimate" : p.flags & 1 ? "forecast" : p.flags & 2 ? "includes small-farm forecast" : "metered + small-farm estimate" : p.flags & 2 ? "forecast" : "estimate";
         return ` ${c.dataset.label}: ${gw(c.parsed.y)} · ${kind}`;
       }
     };
@@ -2589,7 +2648,10 @@ footer a { color: var(--accent); }
       $("fcDays").innerHTML = days.map(d => `<div class="dayrow"><span>${dayFmt.format(d.t)}${d.part ? " <small>(part)</small>" : ""}</span><div class="track"><i style="width:${d.wind / mx * 100}%;background:${wc}"></i><i style="width:${d.solar / mx * 100}%;background:${sc}"></i></div><b>${p1(d.wind / 1000)} + ${p1(d.solar / 1000)}</b></div>`).join("");
     }
     const issued = [F.windPublished ? `wind ${dhm(new Date(F.windPublished))}` : "", F.embeddedPublished ? `small wind/solar ${dhm(new Date(F.embeddedPublished))}` : ""].filter(Boolean).join("; ");
-    $("fcNote").textContent = (delayed ? "Saved forecast; awaiting an update. " : "") + "Solid: reported output. Dashed: forecast. Small wind farms and solar are estimates. " + (issued ? "Forecasts issued: " + issued + ". " : "") + (future.length ? `Outlook to ${dhm(new Date(+future.at(-1).t + HH))}. ` : "No shared forecast is available. ") + "Missing readings stay as gaps.";
+    $("fcNote").textContent = (delayed ? "Update delayed. Showing the original feed. " : "") +
+      (adjusted ? "The first six hours of wind use recent meter readings. " : "Wind assumes no curtailment. ") +
+      "Dashed lines show forecasts. " + (issued ? "Issued " + issued + ". " : "") +
+      (future.length ? `Outlook to ${dhm(new Date(+future.at(-1).t + HH))}.` : "No shared forecast is available.");
   }
   /* ---------- records ---------- */
   const REC_DEFS = [
@@ -2810,6 +2872,9 @@ footer a { color: var(--accent); }
       const built = Date.parse(F?.built), previous = Date.parse(S.data.fc?.built);
       if (!Number.isFinite(built) || !Array.isArray(F.past) || !Array.isArray(F.fut) ||
           !F.fut.some(row => Array.isArray(row) && row.slice(0, 4).length === 4 && row.slice(0, 4).every(Number.isFinite))) throw new Error("Invalid outlook snapshot");
+      if (built > Date.now() + 5 * 60000 || ["windPublished", "embeddedPublished"].some(k =>
+          Date.parse(F[k]) < Date.parse(S.data.fc?.[k]) || Date.parse(F[k]) > Date.now() + 5 * 60000))
+        throw new Error("Forecast issue time inconsistent");
       if (Number.isFinite(previous) && built < previous) throw new Error("Older outlook received; retaining newer snapshot");
       S.data.fc = F; S.data.fcRefreshError = false;
     } catch {
@@ -2869,6 +2934,7 @@ footer a { color: var(--accent); }
   seg("mid", "midRange", refreshMid, () => { S.data.midOk = false; });
   seg("bat", "batRange", renderBattery);
   seg("fc", "fcRange", renderForecast);
+  seg("windmode", "windMode", renderForecast);
   seg("rec", "recPeriod", renderRecords);
 
   const sel = $("region");

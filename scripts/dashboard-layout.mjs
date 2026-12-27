@@ -72,7 +72,7 @@ export function initDashboard(doc = document, win = window) {
       section.querySelectorAll(".card[data-info]").forEach(card => {
         const key = card.dataset.info;
         if (cards.has(key)) return;
-        const controls = card.querySelector(".seg") || key === "agile_now" ? [] : [...section.querySelectorAll(".sec-head .seg")];
+        const controls = card.querySelector(".seg:not(#windMode)") || key === "agile_now" ? [] : [...section.querySelectorAll(".sec-head .seg")];
         card.id = `card-${key}`;
         cards.set(key, { card, get title() { return card.querySelector("h3").textContent.trim(); }, section: id, tab: tab.id, controls });
         groups[id].push(key);

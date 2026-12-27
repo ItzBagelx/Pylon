@@ -1,6 +1,24 @@
 const HH = 18e5, HOUR = 36e5, DAY = 864e5;
 const number = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.round(value) : null;
 
+// Adjust only metered wind. Keep the original feed intact for comparison.
+// The two residuals must be consecutive, recent and from the same run.
+export function estimateWind(cut, actual, forecast, future) {
+  const last = actual.has(cut - HH) ? cut - HH : cut - HOUR;
+  const errors = [last, last - HH].map(t => {
+    const measured = number(actual.get(t)?.generation);
+    const model = number(forecast.get(Math.floor(t / HOUR) * HOUR)?.mw);
+    return measured == null || model == null ? null : measured - model;
+  });
+  if (errors.includes(null)) return [];
+  const correction = Math.max(-5000, Math.min(5000, (errors[0] + errors[1]) / 2));
+  return future.flatMap(([t, mw]) => {
+    const weight = 1 - (t - cut) / (6 * HOUR);
+    if (weight <= 0 || weight > 1 || number(mw) == null) return [];
+    return [[t, Math.max(0, Math.round(mw + correction * weight))]];
+  });
+}
+
 // Flags: 1 = large-farm wind forecast; 2 = embedded wind/solar forecast.
 // Keep explicit missing half-hours so the chart cannot compress time or invent zero output.
 export function assembleOutlook({ now, windActual = [], demandUpdate = [], embeddedForecast = [], windForecast = [], previous = null, cap = null, embeddedPublished = null }) {
@@ -9,7 +27,7 @@ export function assembleOutlook({ now, windActual = [], demandUpdate = [], embed
   for (const row of previous?.past || []) if (row[0] >= from && !(row[4] & 1)) old.set(row[0], row);
   for (const row of windActual) {
     const t = Date.parse(row.startTime);
-    if (row.fuelType !== "WIND" || !Number.isFinite(t) || t < from || t + HH > now || number(row.generation) == null) continue;
+    if (t % HH || !Number.isFinite(Date.parse(row.publishTime)) || Date.parse(row.publishTime) > now || row.fuelType !== "WIND" || !Number.isFinite(t) || t < from || t + HH > now || number(row.generation) == null) continue;
     const prior = actual.get(t);
     if (!prior || row.publishTime > prior.publishTime) actual.set(t, row);
   }
@@ -21,14 +39,23 @@ export function assembleOutlook({ now, windActual = [], demandUpdate = [], embed
     const prior = embedded.get(row.t);
     if (Number.isFinite(row.t) && (!prior || prior.forecast)) embedded.set(row.t, { ...row, forecast: true });
   }
-  const windPublished = windForecast.reduce((latest, row) => row.pub > latest ? row.pub : latest, "");
-  const forecast = new Map(windForecast.filter(row => row.pub === windPublished && Number.isFinite(row.t) && number(row.mw) != null).map(row => [row.t, row]));
+  const windPublished = windForecast.reduce((latest, row) => {
+    const issue = Date.parse(row.pub);
+    return issue <= now && issue > (latest ? Date.parse(latest) : 0) ? row.pub : latest;
+  }, "");
+  if (!windPublished || Date.parse(windPublished) < Date.parse(previous?.windPublished) ||
+      Date.parse(embeddedPublished) < Date.parse(previous?.embeddedPublished))
+    throw new Error("Older or absent forecast issue; previous outlook retained");
+  const forecast = new Map(windForecast.filter(row => row.pub === windPublished && Number.isFinite(row.t) && row.t % HOUR === 0 && number(row.mw) != null).map(row => [row.t, row]));
   const forecastHours = [...forecast.keys()].sort((a, b) => a - b);
   const embeddedTimes = [...embedded.keys()].filter(t => embedded.get(t).forecast);
   const to = Math.min(cut + 3 * DAY, Math.max(...forecastHours, cut - HOUR) + HOUR, Math.max(...embeddedTimes, cut - HH) + HH);
   const past = [], fut = [];
   for (let t = from; t < Math.max(cut, to); t += HH) {
-    const e = embedded.get(t), prior = old.get(t);
+    const prior = old.get(t);
+    let e = embedded.get(t);
+    // A delayed feed must never turn a known outturn back into a forecast.
+    if (e?.forecast && prior?.[4] === 0 && prior.slice(2,4).every(Number.isFinite)) e = null;
     let w = null, flags = e ? (e.forecast ? 2 : 0) : (prior?.[4] & 2 || 0);
     if (t < cut) w = number(actual.get(t)?.generation) ?? number(prior?.[1]);
     else {
@@ -42,5 +69,6 @@ export function assembleOutlook({ now, windActual = [], demandUpdate = [], embed
     (t < cut ? past : fut).push([t, w, ew, solar, flags]);
   }
   if (!fut.some(row => row.slice(1, 4).every(value => value != null))) throw new Error("No complete wind and solar forecast; previous outlook retained");
-  return { v: 2, built: new Date(now).toISOString(), windPublished: windPublished || null, embeddedPublished, past, fut, cap };
+  const windEstimate = now - Date.parse(windPublished) <= 6 * HOUR ? estimateWind(cut, actual, forecast, fut) : [];
+  return { v: 2, windEstimate, built: new Date(now).toISOString(), windPublished: windPublished || null, embeddedPublished, past, fut, cap };
 }
