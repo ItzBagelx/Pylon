@@ -26,3 +26,9 @@ test("Agile prices use complete UK days including both clock changes and negativ
     assert.match(out,/London/);assert.match(out,/-2.00p/);assert.doesNotMatch(out,/Yorkshire/);
   }
 });
+test("Agile publication through 23:00 shows provisional figures, never a full-day claim",()=>{
+  const t=midnight("2026-12-28"),hh=Array.from({length:46},(_,i)=>[t+i*HH,t+(i+1)*HH,10]);
+  const out=prices({C:{hh}},t);
+  assert.match(out,/Provisional/);assert.match(out,/London/);assert.match(out,/10.00p/);
+  assert.doesNotMatch(prices({C:{hh:hh.slice(1)}},t),/London/);
+});

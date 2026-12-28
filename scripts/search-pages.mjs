@@ -23,16 +23,20 @@ function mix(g){
 export function prices(data,now){
   const day=dateKey(now), start=midnight(day), end=midnight(new Date(Date.parse(day)+DAY).toISOString().slice(0,10));
   const rows=[];
+  // The latest published batch can end at 23:00 UK time. Compare like-for-like windows.
+  const cutoff=Object.keys(regions).some(code=>data[code]?.hh?.some(([t,to])=>t===end-HH&&to===end))?end:end-2*HH;
+  const partial=cutoff<end;
   for(const [code,name] of Object.entries(regions)){
-    const slots=data[code]?.hh?.filter(([t])=>t>=start&&t<end)||[];
-    if(slots.length!==(end-start)/HH||!slots.every(([t,to,p],i)=>t===start+i*HH&&to===t+HH&&Number.isFinite(p)))continue;
+    const slots=data[code]?.hh?.filter(([t])=>t>=start&&t<cutoff)||[];
+    if(slots.length!==(cutoff-start)/HH||!slots.every(([t,to,p],i)=>t===start+i*HH&&to===t+HH&&Number.isFinite(p)))continue;
     const best=slots.reduce((a,b)=>a[2]<=b[2]?a:b);
     rows.push([name,best[2].toFixed(2)+"p",clock.format(best[0]),(slots.reduce((s,r)=>s+r[2],0)/slots.length).toFixed(2)+"p"]);
   }
-  return `<p class="stamp">UK delivery day · ${stamp(start).split(",")[0]}</p><h2>Cheapest half-hour by region</h2>
-  <p>Compare the lowest unit rate and the daily average in pence per kWh, including VAT. The time shown is the start of the first cheapest slot. Standing charges are excluded.</p>
+  return `<p class="stamp">UK delivery day · ${stamp(start).split(",")[0]}</p><h2>Cheapest published half-hour by region</h2>
+  ${partial?"<p><strong>Provisional · 00:00 to 23:00 UK time.</strong> The final hour is excluded until its prices are published. The lowest price and average may change.</p>":""}
+  <p>Compare the lowest unit rate and the average for the period shown in pence per kWh, including VAT. The time shown is the start of the first cheapest slot. Standing charges are excluded.</p>
   ${rows.length?table(["Region","Low","Starts","Mean"],rows):"<p>Waiting for complete regional prices.</p>"}
-  <p>Only regions with a full day of published prices are included. The mean weights each half-hour equally. Your own average depends on when you use electricity.</p>
+  <p>Only regions with every price in the stated period are included. The mean weights each half-hour equally. Your own average depends on when you use electricity.</p>
   <h2>How do Agile and Tracker differ?</h2><p>Agile prices change every half-hour. Tracker has one electricity rate for each day. Choose your region in the dashboard settings to compare the charts and see tomorrow’s Agile prices when published.</p>
   <p>For example, a 2 kW heater running for half an hour uses 1 kWh. At 12p per kWh that costs 12p. At 30p it costs 30p.</p><p>Source · <a href="https://developer.octopus.energy/docs/api/">Octopus Energy API</a>. Check the tariff version on your agreement.</p>`;
 }
