@@ -6,13 +6,20 @@
 <meta name="theme-color" content="#0a1016" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <style>html,body{margin:0;-webkit-tap-highlight-color:transparent}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>
-<title>Pylon UK Grid</title>
+<title>Live UK Electricity Grid | Generation Mix &amp; Prices | Pylon</title>
+<link rel="canonical" href="https://pylongrid.co.uk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pylon">
+<meta property="og:url" content="https://pylongrid.co.uk/">
+<meta property="og:title" content="Pylon | Live UK electricity grid">
+<meta property="og:description" content="Follow electricity generation in Great Britain, compare Octopus prices and explore wind and solar forecasts.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Pylon","alternateName":"Pylon UK Grid","url":"https://pylongrid.co.uk/"}</script>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Live view of Great Britain's electricity grid: generation mix, Octopus Agile and Tracker prices, demand and installed capacity.">
+<meta name="description" content="Track Great Britain’s live electricity generation mix, demand and imports. Compare Octopus Agile and Tracker prices and see wind and solar forecasts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Martian+Mono:wdth,wght@87.5,400;87.5,600;100,700&display=swap">
 <style>
@@ -424,10 +431,10 @@ footer a { color: var(--accent); }
 
 <header class="top gutter">
   <div class="wrap">
-    <div class="brand" aria-label="Pylon UK Grid">
+    <h1 class="brand" style="margin:0;font-size:inherit">
       <svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1 L5 29 M13 1 L21 29 M3 8 H23 M5 14 H21 M8 8 L18 14 M18 8 L8 14 M7 21 H19 M7 21 L17 29 M19 21 L9 29" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <b>Pylon</b>
-    </div>
+      <b>Pylon</b><span class="sr-only"> — Live UK electricity grid, generation mix and prices</span>
+    </h1>
     <span class="chip" id="status"><i aria-hidden="true"></i><span id="statusText">Connecting</span></span>
     <details class="header-settings" id="headerSettings">
       <summary aria-label="Region and chart settings" title="Region and chart settings">
@@ -899,6 +906,15 @@ footer a { color: var(--accent); }
     </section>
 
     <footer>
+      <div>
+        <h3>Explore grid data</h3>
+        <ul>
+          <li><a href="/electricity-generation/">GB electricity generation by source</a></li>
+          <li><a href="/octopus-agile-prices/">Octopus Agile prices by region</a></li>
+          <li><a href="/wind-solar-forecast/">Wind and solar power forecast</a></li>
+          <li><a href="/grid-batteries/">Grid battery storage and activity</a></li>
+        </ul>
+      </div>
       <div>
         <h3>Live data</h3>
         <ul>

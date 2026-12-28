@@ -1,4 +1,4 @@
-// Pylon data builder. Runs hourly in GitHub Actions and writes small JSON files to data/ that the site reads
+// Pylon data builder. Runs every half-hour in GitHub Actions and writes small JSON files to data/ that the site reads
 // for its 30-day and 1-year views, records, battery activity, embedded generation and forecasts.
 //
 // Sources (all public, no keys):
@@ -6,6 +6,7 @@
 //   NESO demand data update and embedded wind/solar forecast
 //   Elexon Insights: interconnector flows, demand outturn, market index price, wind forecast,
 //                    battery units and their physical notifications
+import { buildSearchPages } from "./search-pages.mjs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import fs from "node:fs/promises";
@@ -336,6 +337,9 @@ async function step(name, fn) {
   catch (e) { meta.ok[name] = false; meta.errors[name] = String(e).slice(0, 300); log("FAILED", name, e); return null; }
 }
 
+// Publish the cached readings even if a later data request interrupts the build.
+await step("cachedPages", () => buildSearchPages(now));
+
 // The helper uses persisted per-source timestamps to skip checks for 12 hours.
 const capacityTask = step("capacity", async () => {
   const args = ["scripts/capacity.py"];
@@ -485,6 +489,7 @@ await step("forecastScore", async () => {
 });
 await write("insights.json", {...insights, built:meta.built});
 await capacityTask;
+await step("searchPages", () => buildSearchPages(Date.now()));
 await write("meta.json", meta);
 log("done", JSON.stringify(meta.ok));
 
