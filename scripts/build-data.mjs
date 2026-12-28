@@ -10,6 +10,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { tradeHistory, tradeStats, archiveForecast, demandAtNoon, scoreDay, yesterday, deadline } from "./grid-insights.mjs";
 import { buildAgilePrices } from "./build-agile.mjs";
 import { assembleOutlook } from "./build-outlook.mjs";
 import { snapshotFromElexon, mergeGenerationDays } from "./generation-series.mjs";
@@ -446,6 +447,43 @@ if (bat) {
 }
 
 
+// Score only a forecast saved before the target day. Never substitute a newer run.
+const insights = await readJSON("insights.json", {});
+await step("tradeHistory", async () => {
+  const fuel = await generationTask;
+  if (!fuel?.length) throw Error("No interconnector readings");
+  const history = tradeHistory(await readJSON("trade-history.json", null), fuel, IC, now);
+  insights.trade = tradeStats(history);
+  await write("trade-history.json", history);
+});
+await step("forecastScore", async () => {
+  const archive = archiveForecast(await readJSON("outlook-archive.json", {}), await readJSON("forecast.json", null), now);
+  await write("outlook-archive.json", archive);
+  const day = yesterday(now);
+  const frozen = archive[day] ||= {};
+  if (!frozen.ndf?.length) {
+    const stop = deadline(day);
+    const ndf = await step("demandHistory", async () => rows(await get(
+      `${E}/datasets/NDF?publishDateTimeFrom=${iso(stop-6*36e5)}&publishDateTimeTo=${iso(stop)}&format=json`,
+      {timeout:20000, tries:2})));
+    if (ndf?.length) {
+      frozen.ndf = demandAtNoon(ndf,day);
+      await write("outlook-archive.json", archive);
+    }
+  }
+  const score = scoreDay(day, frozen, await readJSON("generation.json", null), dem || new Map());
+  if (insights.score?.day === day) {
+    // A temporary source outage must not remove previously verified pairs.
+    score.metrics.forEach((metric,i) => {
+      if ((metric?.n || 0) < (insights.score.metrics[i]?.n || 0)) {
+        score.metrics[i] = insights.score.metrics[i];
+        score.rows.forEach((row,j) => row.splice(1+2*i,2,...insights.score.rows[j].slice(1+2*i,3+2*i)));
+      }
+    });
+  }
+  insights.score = score;
+});
+await write("insights.json", {...insights, built:meta.built});
 await capacityTask;
 await write("meta.json", meta);
 log("done", JSON.stringify(meta.ok));

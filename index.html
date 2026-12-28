@@ -359,6 +359,30 @@ footer a { color: var(--accent); }
 }
 .pin-placeholder { grid-column: span 12; margin: 0; padding: 12px 16px; border: 1px dashed var(--line); border-radius: var(--r); font-size: 13px; }
 .pin-placeholder a { color: var(--accent); }
+.strip { display:flex; height:9px; background:var(--surface-2); border-radius:5px; overflow:hidden; }
+.strip i { display:block; height:100%; }
+.coverage-head { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:13px; }
+.coverage-head b { font:600 13px var(--mono); }
+.util-rows { display:grid; gap:15px; }
+.util-rows small { color:var(--muted); margin-left:6px; font-size:12px; }
+.util-rows .strip { margin-top:6px; }
+.trade-strip { height:16px; background:var(--line); }
+#importFill { background:var(--accent); }
+#exportFill { background:var(--good); }
+#importPct { color:var(--accent); }
+#exportPct { color:var(--good); }
+[data-info="balance"] .stats { margin-block:auto; }
+.score-split { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:20px; align-items:center; }
+.score-split .chart { height:224px; min-width:0; }
+.score-stats { grid-template-columns:1fr; }
+[data-info="verification"] .seg, [data-info="balance"] .seg, [data-info="utilisation"] .seg, #windMode { align-self:flex-start; }
+@media (max-width:740px) {
+  .score-split { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .score-stats { grid-template-columns:repeat(3,minmax(0,1fr));gap:5px; }
+  .score-stats .stat {padding:8px;justify-content:space-between}
+  .score-stats .stat b {font-size:clamp(11px,3vw,15px)}
+  .score-stats .stat span {font-size:10px}
+}
 .generation-chart { height: 300px; }
 .source-key { display: flex; flex-wrap: wrap; gap: 4px 8px; }
 .source-key button { display: inline-flex; align-items: center; gap: 6px; background: transparent;
@@ -516,6 +540,31 @@ footer a { color: var(--accent); }
           <div class="div" id="icRows"></div>
           <p class="note">Flows on each cable to and from Europe and Ireland, in MW.</p>
         </div>
+        <div class="card s6" data-info="utilisation" data-fresh="util">
+          <div class="card-head"><h3>GB output vs capacity</h3></div>
+          <div class="seg" role="group" aria-label="Capacity factor period">
+            <button type="button" data-util="0" aria-pressed="true">Latest</button>
+            <button type="button" data-util="24" aria-pressed="false">24 h</button>
+            <button type="button" data-util="168" aria-pressed="false">7 days</button>
+          </div>
+          <div id="utilRows" class="util-rows"></div>
+          <p class="note" id="utilNote">Loading generation readings…</p>
+        </div>
+        <div class="card s6" data-info="balance" data-fresh="trade">
+          <div class="card-head"><h3>Time importing and exporting</h3></div>
+          <div class="seg" role="group" aria-label="Interconnector history">
+            <button type="button" data-trade="24" aria-pressed="true">24 h</button>
+            <button type="button" data-trade="168" aria-pressed="false">7 days</button>
+            <button type="button" data-trade="720" aria-pressed="false">30 days</button>
+            <button type="button" data-trade="8760" aria-pressed="false">1 year</button>
+          </div>
+          <div class="stats two">
+            <div class="stat"><span>Net importing</span><b id="importPct">—</b><small id="importHours"></small></div>
+            <div class="stat"><span>Net exporting</span><b id="exportPct">—</b><small id="exportHours"></small></div>
+          </div>
+          <div class="strip trade-strip" aria-hidden="true"><i id="importFill"></i><i id="exportFill"></i></div>
+          <p class="note" id="tradeNote">Loading half-hourly flows…</p>
+        </div>
       </div>
     </section>
 
@@ -538,6 +587,8 @@ footer a { color: var(--accent); }
             <span><i style="background:var(--c-storage)"></i>Charging</span>
             <span><i style="background:transparent;border-top:2px solid var(--ink);height:0;width:14px;border-radius:0"></i>Net</span>
           </div>
+          <div class="coverage-head"><strong>Tracked vs GB power</strong><b id="trackRatio">—</b></div>
+          <div class="strip" aria-hidden="true"><i id="trackFill" style="background:var(--c-storage)"></i></div>
           <p class="note" id="batNote">Planned output of battery units registered with the grid operator.</p>
         </div>
         <div class="card s4" data-info="battery_figs" data-fresh="bat">
@@ -545,6 +596,8 @@ footer a { color: var(--accent); }
           <div class="stats two">
             <div class="stat"><span id="bNowL">Right now</span><b id="bNow">—</b><small id="bNowT">—</small></div>
             <div class="stat"><span>Fleet tracked</span><b id="bCap">—</b><small id="bCapT">—</small></div>
+            <div class="stat"><span>GB fleet</span><b>9.2 GW</b><small>16.3 GWh · Dec 2026 report</small></div>
+            <div class="stat"><span>Full-power duration</span><b id="fleetDuration">—</b><small>Theoretical, from full charge</small></div>
             <div class="stat"><span>Planned discharge</span><b id="bDis">—</b><small id="bDisT">—</small></div>
             <div class="stat"><span>Planned charge</span><b id="bChg">—</b><small id="bChgT">—</small></div>
             <div class="stat"><span>Peak output</span><b id="bPk">—</b><small id="bPkT">—</small></div>
@@ -585,6 +638,23 @@ footer a { color: var(--accent); }
           </div>
           <div class="bars" id="fcDays"></div>
           <p class="note">Average wind (blue) and solar (yellow) over the available forecast hours. (part) marks an incomplete day.</p>
+        </div>
+        <div class="card s12" data-info="verification">
+          <div class="card-head"><h3>Day-ahead forecast accuracy</h3><span class="tag" id="scoreDay">—</span></div>
+          <div class="seg" role="group" aria-label="Forecast comparison">
+            <button type="button" data-score="0" aria-pressed="true">Wind</button>
+            <button type="button" data-score="1" aria-pressed="false">Solar</button>
+            <button type="button" data-score="2" aria-pressed="false">Demand</button>
+          </div>
+          <div class="score-split">
+            <div class="chart"><canvas id="cScore" aria-label="Day-ahead forecast and reported output in GW"></canvas></div>
+            <div class="stats score-stats">
+              <div class="stat"><span>Mean absolute error</span><b id="scoreError">—</b></div>
+              <div class="stat"><span>Average bias</span><b id="scoreBias">—</b></div>
+              <div class="stat"><span>Matched half-hours</span><b id="scoreCount">—</b></div>
+            </div>
+          </div>
+          <p class="note" id="scoreNote">Waiting for matched readings…</p>
         </div>
       </div>
     </section>
@@ -763,13 +833,14 @@ footer a { color: var(--accent); }
             <div class="legend col" id="capLegend"></div>
           </div>
         </div>
-        <div class="card s6" data-info="flex" data-fresh="static:Modo · Q3 2026">
+        <div class="card s6" data-info="flex" data-fresh="static:DESNZ · Dec 2026">
           <div class="card-head"><h3>Flexibility</h3><span class="tag">2025–26</span></div>
           <div class="flex3">
-            <div class="stat"><span>Batteries</span><b>8.5 GW</b><small>14.4 GWh, end Q3 2026</small></div>
+            <div class="stat"><span>Batteries</span><b>9.2 GW</b><small>16.3 GWh · GB operational</small></div>
             <div class="stat"><span>Interconnectors</span><b>10.3 GW</b><small>10 cables to 6 countries</small></div>
             <div class="stat"><span>Pumped hydro</span><b id="pumpCap">2.7 GW</b><small id="pumpPeriod">UK · 2025</small></div>
           </div>
+          <p class="note">GB pumped storage holds 24 GWh at 2.8 GW of operational power. The UK figure above uses the annual capacity series.</p>
           <div class="donut-row tight">
             <div class="donut"><canvas id="dIcCap" role="img" aria-label="Interconnector capacity by country"></canvas></div>
             <div class="legend col" id="icCapLegend"></div>
@@ -787,13 +858,13 @@ footer a { color: var(--accent); }
           <div class="chart sm"><canvas id="cSolar" aria-label="Solar capacity over time"></canvas></div>
           <p class="note">Annual capacity through 2025. The dotted line shows annual growth. The headline comes from the monthly solar release.</p>
         </div>
-        <div class="card s6" data-info="batcap" data-fresh="static:Modo · Q3 2026">
+        <div class="card s6" data-info="batcap" data-fresh="static:DESNZ · Dec 2026">
           <div class="card-head"><h3>Battery storage capacity</h3><span class="tag">GB</span></div>
-          <div class="kv"><div><b>8.5</b><span>GW, Q3 2026</span></div><div><b>14.4</b><span>GWh of storage</span></div><div><b id="batG">—</b><span>Growth in 2025</span></div><div><b id="batX">—</b><span>Since 2020</span></div></div>
+          <div class="kv"><div><b>9.2</b><span>GW · Dec report</span></div><div><b>16.3</b><span>GWh of storage</span></div><div><b id="batG">—</b><span>Growth in 2025</span></div><div><b id="batX">—</b><span>Since 2020</span></div></div>
           <div class="chart sm"><canvas id="cBatCap" aria-label="GB battery storage capacity by year"></canvas></div>
-          <p class="note">Operational grid-scale batteries in Great Britain. The dotted line is growth on the year before (right-hand scale); 2026 is growth so far this year.</p>
+          <p class="note">GB operational grid batteries. The dotted line compares power with the previous year-end. The latest point uses the December report and covers part of 2026.</p>
         </div>
-        <div class="card s6" data-info="nuclear" data-fresh="static:EDF · Jul 2026">
+        <div class="card s6" data-info="nuclear" data-fresh="static:EDF · 2026">
           <div class="card-head"><h3>Nuclear fleet outlook</h3><span class="tag">5 stations · 6.0 GW</span></div>
           <div class="gantt" id="gantt"></div>
           <div class="price-key">
@@ -801,7 +872,7 @@ footer a { color: var(--accent); }
             <span><i style="background:color-mix(in srgb, var(--c-nuclear) 35%, transparent)"></i>Proposed extension</span>
             <span><i style="background:repeating-linear-gradient(135deg, var(--c-nuclear) 0 4px, transparent 4px 7px)"></i>Under construction</span>
           </div>
-          <p class="note">EDF expects all four gas-cooled stations to run until March 2030. <a href="https://www.edfenergy.com/media-centre/milestone-moment-sizewell-b-life-extension-agreement">Sizewell B’s proposed extension</a> to 2055 remains conditional. Hinkley Point C is expected around 2030.</p>
+          <p class="note">EDF expects all four gas-cooled stations to run until March 2030. <a href="https://www.edfenergy.com/media-centre/milestone-moment-sizewell-b-life-extension-agreement">Sizewell B’s proposed extension</a> to 2055 remains conditional. EDF’s <a href="https://www.edf.fr/sites/groupe/files/2026-04/2026-04-02-urd-edf-2025-en.pdf#page=391">Hinkley Point C scenario</a> assumes Unit 1 in 2030 and Unit 2 in 2031. Both dates may change.</p>
         </div>
       </div>
     </section>
@@ -842,12 +913,13 @@ footer a { color: var(--accent); }
         <ul>
           <li><a href="https://www.gov.uk/government/collections/uk-energy-in-brief" target="_blank" rel="noopener">UK Energy in Brief</a> (DESNZ)</li>
           <li><a href="https://www.gov.uk/government/statistics/energy-trends-section-6-renewables">DESNZ wind and solar capacity (ET 6.1 and 6.3)</a></li>
+          <li><a href="https://www.gov.uk/government/publications/statutory-security-of-supply-report-2026/statutory-security-of-supply-report-2026-accessible-webpage">GB storage and interconnectors · DESNZ, 9 Dec 2026</a></li>
           <li><a href="https://www.edfenergy.com/media-centre/uk-energy-security-supported-further-nuclear-power-station-life-extensions" target="_blank" rel="noopener">EDF fleet update</a>, <a href="https://modoenergy.com/research/en/gb-bess-buildout-q3-2026-great-britain-battery-energy-storage-record-quarter-coalburn" target="_blank" rel="noopener">Modo Energy</a> (batteries)</li>
         </ul>
       </div>
       <div>
         <h3>About</h3>
-        <p style="margin:0">Live panels refresh every five minutes. Year-long views, records, batteries and forecasts come from summaries rebuilt every hour. Times are UK local. Not affiliated with NESO, Elexon or Octopus Energy.</p>
+        <p style="margin:0">Live panels refresh every five minutes. Year-long views, records, batteries and forecasts come from summaries scheduled every 30 minutes. Times are UK local. Not affiliated with NESO, Elexon or Octopus Energy.</p>
       </div>
     </footer>
   </div>
@@ -868,7 +940,8 @@ footer a { color: var(--accent); }
   const ORDER = ["nuclear", "biomass", "hydro", "wind", "solar", "imports", "storage", "other", "gas"];
   const TRACKERS = ["SILVER-26-04-01", "SILVER-25-09-02", "SILVER-25-04-15", "SILVER-24-12-31", "SILVER-24-10-01"];
   // GB operational battery storage: [label, GW, GWh or null]. Sources in the info text.
-  const BAT_CAP = [["2020", 1.13, null], ["2021", 1.39, 1.5], ["2022", 2.1, 2.3], ["2023", 3.5, 4.5], ["2024", 4.7, null], ["2025", 6.8, 11.0], ["Q3 2026", 8.5, 14.4]];
+  const BAT_CAP = [["2020", 1.13, null], ["2021", 1.39, 1.5], ["2022", 2.1, 2.3], ["2023", 3.5, 4.5], ["2024", 4.7, null], ["2025", 6.8, 11.0], ["2026", 9.2, 16.3]];
+  const [ , fleetGW, fleetGWh] = BAT_CAP.at(-1);
   const LABEL = { windEmb: "Embedded wind (est.)", nuclear: "Nuclear", biomass: "Biomass", hydro: "Hydro", wind: "Wind", solar: "Solar", imports: "Net imports", storage: "Pumped storage", other: "Other", gas: "Gas", coal: "Coal" };
   const RENEW = ["wind", "solar", "hydro", "biomass"];
   const IC = {
@@ -979,6 +1052,9 @@ footer a { color: var(--accent); }
     homegrown: "<p>How much of the electricity GB used was generated in GB. Imports are counted <b>net</b>: power flowing out to Europe and Ireland is subtracted from power flowing in.</p><p>When GB exports more than it imports, home-grown goes above 100% and there's no imports slice.</p>",
     clean: "<p>Renewables are wind, solar, hydro and biomass. Nuclear is low-carbon but not renewable. Fossil is gas; GB's last coal plant closed in September 2024.</p>",
     renewables: "<p>The split within renewable output only. The centre shows renewables as a share of everything GB used.</p><p>Biomass, mostly wood pellets burned at Drax, counts as renewable in official statistics, though how green it is is debated.</p>",
+    utilisation: "<p>Each bar divides mean GB output by the latest published GB capacity. Wind includes embedded generation and excludes Northern Ireland from the UK capacity total. Solar uses the GB subtotal. Nuclear uses the five operating stations in the fleet chart. Monthly and quarterly capacity figures are provisional.</p><p>Latest shows one half-hour. Longer views estimate the capacity factor using the current capacity as a reference. Forecast embedded readings are flagged.</p>",
+    balance: "<p>For each half-hour we sum signed Elexon flows across ten interconnectors. Positive means net imports, negative means exports. Zero counts separately. Only intervals with all ten readings count. The percentages show time, not the share of energy imported.</p>",
+    verification: "<p>The latest archived wind and solar outlook available by noon the day before is matched with Elexon metered wind and NESO reported embedded estimates. The six-hour wind adjustment has already expired at that horizon. Demand uses national forecasts issued by noon and initial national outturn from Elexon.</p><p>Mean absolute error averages the size of each half-hour’s miss. Bias averages forecast minus reported output. Only matched intervals count, including overnight solar zeros.</p>",
     byfuel: "<p>Live 5-minute output from power stations on the high-voltage transmission network, from Elexon.</p><p>Two NESO estimates fill the gaps: <b>solar</b> and <b>embedded wind</b> (small wind farms on local networks). Solar runs about two hours behind; embedded wind is NESO's estimate for this half-hour.</p><p>Imports are net of exports.</p>",
     ic: "<p>Undersea cables linking GB to France, Belgium, the Netherlands, Denmark, Norway and Ireland. Positive numbers flow into GB; negative numbers are exports.</p><p>Power flows towards whichever side is more expensive at the time.</p>",
     history: "<p>Each source uses the same GW scale. Select a source below the graph to hide or restore it. Figures above the graph cover all sources. GB generation comes from Elexon and NESO, including solar and small-wind estimates. Imports and pumping demand are excluded. Dashed periods include forecast embedded output while reported estimates are pending.</p><p>24 hours shows half-hours; 7 days shows hourly means with the half-hourly range; 30 days shows daily means; the last year shows weekly means across 365 complete UK days. Hover or touch for readings and coverage. Gaps are not interpolated.</p>",
@@ -995,9 +1071,9 @@ footer a { color: var(--accent); }
     windcap: "<p>Installed wind capacity. Offshore turbines are larger and the wind is steadier at sea, so they produce more for each GW installed than onshore farms.</p>",
     solarcap: "<p>Installed solar capacity, mostly rooftops and small solar farms on local networks. Averaged over a year, GB solar produces about a tenth of its capacity.</p>",
     nuclear: "<p>The UK's five operating nuclear stations and when EDF expects each to stop generating. Hinkley Point C in Somerset is under construction.</p>",
-    batcap: "<p>Grid-scale battery capacity in Great Britain. GW is how fast batteries can charge or discharge; GWh is how much energy they hold. Most GB batteries hold one to two hours at full power.</p><p>2020 is from RenewableUK; 2021 is worked out from Modo Energy's 2022 review; later years are Modo Energy.</p>",
+    batcap: "<p>Grid-scale battery capacity in Great Britain. GW is how fast batteries can charge or discharge; GWh is how much energy they hold. Most GB batteries hold one to two hours at full power.</p><p>2020 is from RenewableUK; 2021 is worked out from Modo Energy's 2022 review; later years use Modo Energy, including the figures cited in the December 2026 Statutory Security of Supply Report.</p>",
     battery: "<p>Green bars show planned battery discharge; pink bars show planned charging. The chart covers identified battery BM units, not every battery site in Great Britain. One site can have several BM units.</p><p>These are <b>physical notifications</b>: operators' planned positions before accepted balancing instructions. They are not meter readings, and grid instructions or response services can change actual delivery. The tracked list combines name matches with additional units classified as batteries by NESO.</p>",
-    battery_figs: "<p>Planned discharge and charge integrate the published notifications over the selected period, in megawatt-hours (MWh). They are not settled meter readings, and their difference is not a measure of battery efficiency.</p>",
+    battery_figs: "<p>Duration divides fleet energy by rated power, assuming all batteries start full and discharge together without losses. Registered export power and the national fleet total have different definitions and reporting dates.</p><p>Planned discharge and charge integrate the published notifications over the selected period, in megawatt-hours (MWh). They are not settled meter readings, and their difference is not a measure of battery efficiency.</p>",
     forecast: "<p>The Pylon estimate compares the last two complete metered wind readings with the same forecast run. It fades that difference to zero over six hours. The original forecast assumes no curtailment. Actual output may differ in both views. Solar and small-farm forecasts are unchanged.</p><p><b>Wind</b> combines large wind farms, metered by Elexon, with NESO's estimates for small farms. <b>Solar</b> is NESO's estimate for solar panels. The two curves show their output separately in GW.</p><p><b>Solid</b> lines show reported outturn. <b>Dashed</b> lines show forecasts, including recent periods where outturn is not yet available. Small-farm wind and solar are estimates even in the reported history. Missing readings remain gaps.</p><p>The chart covers the last 48 hours and the shared forecast window, up to 3 days ahead. Hover or touch for the half-hour's values and whether they are forecasts.</p>",
     forecast_figs: "<p><b>Latest wind</b> combines the latest metered large-farm reading with the small-farm estimate for that same half-hour. Its timestamp says when the small-farm value is a forecast.</p><p>The other figures are the highest and lowest forecast half-hours from the current half-hour onwards. Daily averages use the available forecast hours; <b>(part)</b> marks an incomplete day.</p>",
     records: "<p>The highest and lowest half-hours and days in NESO and Elexon data for the chosen period. Share records are a share of what GB used, with imports counted net.</p><p><b>New</b> means the record was set in the last 7 days. <b>2-yr</b> means it's also the record across all two years of data.</p><p>Battery records only go back to when Pylon started tracking batteries.</p>"
@@ -1025,7 +1101,7 @@ footer a { color: var(--accent); }
       const when = ukDay.format(d) === ukDay.format(new Date()) ? hm(d) : dhm(d);
       el.textContent = (f.kind === "summary" ? "Summary " : "Data ") + when + " · " + agoTxt(age);
       el.dataset.s = age <= f.maxMin * 6e4 ? "live" : age <= f.maxMin * 3 * 6e4 ? "stale" : "old";
-      el.title = (f.kind === "summary" ? "Hourly summary built " : "Latest reading ") + d.toLocaleString("en-GB", { timeZone: "Europe/London" });
+      el.title = (f.kind === "summary" ? "Summary built " : "Latest reading ") + d.toLocaleString("en-GB", { timeZone: "Europe/London" });
     });
   }
   setInterval(() => Object.keys(FRESH).forEach(paintFresh), 30000);
@@ -2428,6 +2504,7 @@ footer a { color: var(--accent); }
       S.data.capacity = d;
       if (changed) renderCapacity();
       else capacityDetails(d);
+      renderUtilisation();
     } catch {
       if (ticket === capacityRequest) $("capacityStatus").textContent = "Capacity update unavailable. Showing saved figures for the dates listed.";
     }
@@ -2502,17 +2579,18 @@ footer a { color: var(--accent); }
     ] }, options: o2 });
   }
 
-  function renderGantt() {
-    const start = 2026, end = 2036, span = end - start;
-    const pos = y => ((y - start) / span) * 100;
-    const fleet = [
+  const fleet = [
       { n: "Hartlepool", mw: 1185, to: 2030.25 },
       { n: "Heysham 1", mw: 1222, to: 2030.25 },
       { n: "Heysham 2", mw: 1230, to: 2030.25 },
       { n: "Torness", mw: 1205, to: 2030.25 },
       { n: "Sizewell B", mw: 1195, to: 2035, ext: 2055 },
-      { n: "Hinkley Point C", mw: 3200, from: 2030, to: end, plan: true }
+      { n: "Hinkley C · 1", mw: 1600, from: 2030, to: 2036, plan: true },
+      { n: "Hinkley C · 2", mw: 1600, from: 2031, to: 2036, plan: true }
     ];
+  function renderGantt() {
+    const start = 2026, end = 2036, span = end - start;
+    const pos = y => ((y - start) / span) * 100;
     const ticks = []; for (let y = start; y <= end; y += 2) ticks.push(`<span style="left:${pos(y)}%">${y}</span>`);
     $("gantt").innerHTML = fleet.map(f => {
       const a = pos(f.from || start), b = pos(Math.min(f.to, end));
@@ -2558,7 +2636,10 @@ footer a { color: var(--accent); }
     $("bPk").textContent = gw(Math.max(0, pk.net)); $("bPkT").textContent = dhm(pk.t);
     $("bPc").textContent = gw(Math.max(0, -pc.net)); $("bPcT").textContent = dhm(pc.t);
     const coverage = pts.length === h * 2 ? "" : `Partial data · ${pts.length} of ${h * 2} half-hours. `;
-    $("batNote").textContent = coverage + `Planned output from ${B.units} identified battery BM units (${gw(B.capMW)} registered export capacity). Not a whole-fleet or metered total: grid instructions can change actual delivery. Latest plan ends at ${dhm(new Date(end))}.`;
+    const tracked = 100 * B.capMW / (fleetGW*1000);
+    $("trackRatio").textContent = "≈ " + p1(tracked) + "%";
+    $("trackFill").style.width = Math.min(100,tracked) + "%";
+    $("batNote").textContent = coverage + `Indicative comparison of registered export power with GB operational capacity. The chart shows plans for ${B.units} units only. Latest plan ends at ${dhm(new Date(end))}.`;
     $("batFigNote").textContent = `Over the ${rangeTxt(h)}, notified discharge was ${energy(dis)} and notified charging was ${energy(chg)}. The difference also reflects energy stored before or after the period; it is not a measured efficiency figure.`;
   }
 
@@ -2653,6 +2734,88 @@ footer a { color: var(--accent); }
       "Dashed lines show forecasts. " + (issued ? "Issued " + issued + ". " : "") +
       (future.length ? `Outlook to ${dhm(new Date(+future.at(-1).t + HH))}.` : "No shared forecast is available.");
   }
+  // GB capacity, time in each flow direction and day-ahead comparisons.
+  function renderUtilisation() {
+    const g = S.data.recentOutput, cap = S.data.capacity;
+    if (!g || !cap?.renewables?.gbWindMW || !cap.solar?.gbMW) {
+      $("utilNote").textContent = "Waiting for GB generation and capacity data.";
+      return;
+    }
+    const hours = S.utilPeriod || 0, latest = g.hh.at(-1)[0];
+    const rows = g.hh.filter(r => r[0] > latest - (hours || .5)*36e5 && r[0] <= latest);
+    const est = new Set(g.estimates || []);
+    const capacities = {wind: cap.renewables.gbWindMW, solar:cap.solar.gbMW,
+      nuclear:fleet.filter(f=>!f.plan).reduce((s,f)=>s+f.mw,0)};
+    $("utilRows").innerHTML = Object.entries(capacities).map(([fuel,mw])=>{
+      const index = g.fuels.indexOf(fuel)+2;
+      const meanMW = rows.reduce((s,r)=>s+r[index],0)/rows.length;
+      const pct=meanMW/mw*100;
+      return `<div><div class="coverage-head"><strong>${LABEL[fuel]}<small>${p1(meanMW/1000)} / ${gw(mw)}</small></strong><b>${p1(pct)}%</b></div><div class="strip"><i style="width:${Math.min(100,pct)}%;background:${col(fuel)}"></i></div></div>`;
+    }).join("");
+    const date = key => new Intl.DateTimeFormat("en-GB",{month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(key+"-01"));
+    $("utilNote").textContent = (hours ? `Estimated capacity factors · ${rows.length}/${hours*2} half-hours. ` : "Latest half-hour. ") +
+      `GB capacity as of ${date(cap.renewables.period)} for wind and ${date(cap.solar.period)} for solar. ` +
+      (rows.some(r=>est.has(r[0])) ? "Includes forecasts for small wind farms and solar." : "Includes estimated small wind and solar.");
+    setFresh("util",new Date(latest),"data",90);
+  }
+
+  function renderTrade() {
+    const trade = S.data.insights?.trade;
+    const r = trade?.ranges.find(x=>x.hours===(S.tradePeriod || 24));
+    const n = r && r.imports + r.exports + r.balanced;
+    for (const k of ["import","export"]) {
+      const slots = r?.[k+"s"] || 0, pct = n ? slots*100/n : 0;
+      $(k+"Pct").textContent = n ? p1(pct)+"%" : "—";
+      $(k+"Hours").textContent = n ? (slots/2).toLocaleString("en-GB")+" hours" : "";
+      $(k+"Fill").style.width = pct+"%";
+    }
+    $("tradeNote").textContent = n ? `Across all ten cables through ${dhm(new Date(trade.end))}. ${r.balanced/2} hours balanced · ${n.toLocaleString("en-GB")} of ${(r.hours*2).toLocaleString("en-GB")} half-hours covered.` : "No complete readings available.";
+    setFresh("trade",n ? new Date(trade.end-HH) : null,"data",90);
+  }
+
+  function renderScore() {
+    const score=S.data.insights?.score, i=S.scoreSource || 0, metric=score?.metrics[i];
+    const label=["Wind","Solar","Demand"][i];
+    const isYesterday=score?.day===priceDayOffset(ukDay.format(new Date()),-1);
+    $("scoreDay").textContent=score ? (isYesterday?"Yesterday · ":"") + dayFmt.format(noonOf(score.day)) : "Pending";
+    const format = mw => (mw/1000).toFixed(2)+" GW";
+    $("scoreCount").textContent=score ? (metric?.n || 0)+" / "+score.rows.length : "—";
+    $("scoreError").textContent=metric ? format(metric.mae) : "—";
+    $("scoreBias").textContent=metric ? (metric.bias>0?"+":metric.bias<0?"−":"")+format(Math.abs(metric.bias)) : "—";
+    if (!metric) {
+      emptyChart("cScore");
+      $("scoreNote").textContent="Waiting for paired day-ahead forecasts and reported readings.";
+      return;
+    }
+    const source = i===2 ? "Elexon national demand forecasts available by noon" : "Pylon outlook saved at "+hm(new Date(score.issued));
+    $("scoreNote").textContent=source+" the previous day. Positive bias means the forecast was too high."+(i===1?" Includes overnight zeros.":"");
+    const o=baseOpts();
+    o.scales.y.beginAtZero=true;
+    o.scales.y.ticks.callback=v=>v/1000+" GW";
+    o.scales.x.ticks.maxTicksLimit=5;
+    o.scales.x.ticks.autoSkipPadding=10;
+    o.plugins.legend={display:true,position:"bottom",labels:{color:css("--ink"),font:{family:"Archivo",size:12},boxHeight:2,boxWidth:20,padding:14}};
+    o.plugins.tooltip.callbacks={title:c=>priceClock.format(new Date(score.rows[c[0].dataIndex][0])),label:c=>c.dataset.label+" "+format(c.parsed.y)};
+    const series = (name,index,colour,dash)=>({label:name,borderColor:colour,backgroundColor:colour,borderDash:dash,
+      data:score.rows.map(r=>r[index]),pointRadius:0,pointHoverRadius:3,borderWidth:2.3,fill:false,spanGaps:false});
+    $("cScore").setAttribute("aria-label",label+" forecast and reported values on "+score.day+" in GW");
+    mount("cScore",{type:"line",data:{labels:score.rows.map(r=>hm(new Date(r[0]))),datasets:[
+      series("Forecast",1+2*i,css("--muted"),[5,4]),
+      series(i===1?"Reported estimate":"Reported",2+2*i,i===2?css("--accent"):col(i===0?"wind":"solar"),[])
+    ]},options:o});
+  }
+
+  let insightRequest=0;
+  async function refreshInsights() {
+    const ticket=++insightRequest;
+    const [grid,recent]=await Promise.allSettled([repo("insights"),repo("generation")]);
+    if(ticket!==insightRequest)return;
+    if(grid.value?.trade && grid.value?.score) S.data.insights=grid.value;
+    if(recent.value?.hh?.length) S.data.recentOutput=recent.value;
+    renderUtilisation(); renderTrade(); renderScore();
+    if(!S.data.insights) $("scoreNote").textContent="Forecast comparisons unavailable. Refresh to retry.";
+  }
+
   /* ---------- records ---------- */
   const REC_DEFS = [
     ["windMW", "Highest wind output", v => gw(v), "wind"], ["windPct", "Highest wind share", v => p1(v) + "%", "wind"],
@@ -2669,7 +2832,7 @@ footer a { color: var(--accent); }
   const monthName = ym => new Date(ym + "-15T12:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "Europe/London" });
   function renderRecords() {
     const R = S.data.rec;
-    setTag("tagRec", !!R, "Hourly");
+    setTag("tagRec", !!R, "Summary");
     if (!R) { $("recGrid").innerHTML = ""; setFresh("rec", null); return; }
     setFresh("rec", R.built, "summary", 120);
     const today = ukDay.format(new Date()), ym = today.slice(0, 7), y = today.slice(0, 4);
@@ -2697,6 +2860,8 @@ footer a { color: var(--accent); }
   }
 
   function renderBatCap() {
+    const minutes = Math.round(60*fleetGWh/fleetGW);
+    $("fleetDuration").textContent = Math.floor(minutes/60)+" h "+minutes%60+" min";
     const labels = BAT_CAP.map(r => r[0]), v = BAT_CAP.map(r => r[1]);
     const g = v.map((x, i) => i ? (x / v[i - 1] - 1) * 100 : null);
     $("batG").textContent = sign(g[5]);
@@ -2894,7 +3059,7 @@ footer a { color: var(--accent); }
     lastRefreshAt = now;
     if (summariesDue) lastSummaryRefreshAt = now;
     return Promise.allSettled([
-      refreshNow(), refreshAgile(), refreshTracker(),
+      refreshNow(), refreshAgile(), refreshTracker(), refreshInsights(),
       S.pieRange && due(S.pieRange) ? refreshPies() : null,
       due(S.range) ? refreshHistory() : null, due(720) ? refreshYoY() : null,
       due(S.demRange) ? refreshDemand() : null, due(S.midRange) ? refreshMid() : null,
@@ -2909,7 +3074,7 @@ footer a { color: var(--accent); }
   function rerenderAll() {
     if (S.data.now) renderNow(S.data.now);
     renderPies(); renderHistory(); renderYoY(); renderDemand(); renderAgile(); renderTracker(); renderMid(); renderCapacity();
-    renderBattery(); renderForecast(); renderRecords();
+    renderBattery(); renderForecast(); renderRecords(); renderUtilisation(); renderTrade(); renderScore();
   }
 
   // segmented controls: data-attribute → state key → refresh
@@ -2936,6 +3101,9 @@ footer a { color: var(--accent); }
   seg("fc", "fcRange", renderForecast);
   seg("windmode", "windMode", renderForecast);
   seg("rec", "recPeriod", renderRecords);
+  seg("util", "utilPeriod", renderUtilisation);
+  seg("trade", "tradePeriod", renderTrade);
+  seg("score", "scoreSource", renderScore);
 
   const sel = $("region");
   sel.innerHTML = Object.entries(REGIONS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");

@@ -9,7 +9,7 @@ const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
 function scheduler() {
   let clock = Date.parse("2026-11-06T18:00:00Z");
   const calls = [], CACHE = new Map([["old", true]]), PRICE_HISTORY = new Map([["old", true]]);
-  const names = ["refreshNow", "refreshAgile", "refreshTracker", "refreshPies", "refreshHistory", "refreshYoY", "refreshDemand", "refreshMid", "refreshBat", "refreshFc", "refreshRec"];
+  const names = ["refreshNow", "refreshInsights", "refreshAgile", "refreshTracker", "refreshPies", "refreshHistory", "refreshYoY", "refreshDemand", "refreshMid", "refreshBat", "refreshFc", "refreshRec"];
   const context = { Date: { now: () => clock }, CACHE, PRICE_HISTORY, Promise, document: { hidden: false }, S: { pieRange: 0, range: 720, demRange: 720, midRange: 720 } };
   for (const name of names) context[name] = async () => calls.push(name);
   const start = script.indexOf("  // Use elapsed time:");

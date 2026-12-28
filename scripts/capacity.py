@@ -81,7 +81,8 @@ def solar(read):
     period, c = max(months)
     mw = number(s[30][c], 15000)
     check(abs(sum(float(s[n][c]) for n in (13,21,29)) - mw) < 1, "UK solar total mismatch")
-    return dict(period=period, mw=mw)
+    check(s[6]["A"]=="GB" and s[13]["A"]=="TOTAL", "Expected GB solar subtotal")
+    return dict(period=period, mw=mw, gbMW=number(s[13][c], 14000, mw))
 
 
 def renewables(read):
@@ -99,7 +100,15 @@ def renewables(read):
     wind = lambda s,k: [number(s[8][k],3000), round(number(s[9][k],1000)+number(s[10][k]),5)]
     years = [[y,*wind(a,k),number(a[12][k],50)] for y,k in annual_columns(a[7]) if y>=2010]
     check(years[0][0]==2010 and years[-1][0]>=2025, "Incomplete annual renewables")
-    return dict(period=period, wind=wind(q,c), years=years)
+    ni = read("Northern Ireland - Quarter", 10)
+    check("installed capacity (mw)" in text(ni[7]["A"]) and
+          all(text(ni[n]["A"]).startswith(label) for n,label in
+              [(8,"onshore wind"),(9,"offshore wind - seabed"),(10,"offshore wind - floating")]), "NI wind table")
+    quarter = text(q[7][c]).split("[")[0].strip()
+    col, = [k for k,v in ni[7].items() if text(v).split("[")[0].strip()==quarter]
+    uk = wind(q,c)
+    north = sum(number(ni[n][col]) for n in (8,9,10))
+    return dict(period=period, wind=uk, gbWindMW=number(sum(uk)-north,20000,sum(uk)), years=years)
 
 
 def total(read):
