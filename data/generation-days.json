@@ -1,4 +1,4 @@
-{"built":"2027-01-01T21:42:22.220Z",
+{"built":"2027-01-01T22:12:20.918Z",
 "source":"NESO historic mix; recent days Elexon with NESO embedded outturn",
 "days":[
 {"d":"2025-11-24","n":48,"mw":{"dom":37346,"nuclear":4077,"biomass":3296,"hydro":503,"wind":14524,"solar":478,"storage":109,"other":681,"gas":13679}},
